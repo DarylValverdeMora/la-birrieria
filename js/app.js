@@ -152,6 +152,8 @@
     const dir = $("#f-dir").value.trim();
     const nota = $("#f-nota").value.trim();
     if (nombre) out.push(`Nombre: ${nombre}`);
+    const tel = $("#f-tel").value.trim();
+    if (tel) out.push(`Teléfono: ${tel}`);
     if (expres && dir) out.push(`Dirección: ${dir}`);
     if (nota) out.push(`Nota: ${nota}`);
     return out.join("\n");
@@ -207,6 +209,7 @@
           p_entrega: expres ? "expres" : "recojo",
           p_direccion: expres ? $("#f-dir").value.trim() : "",
           p_nota: $("#f-nota").value.trim(),
+          p_telefono: $("#f-tel").value.trim(),
         }),
       });
       if (!res.ok) return null;
@@ -219,6 +222,13 @@
   $("#send").addEventListener("click", async (e) => {
     e.preventDefault();
     if (!count() || enviando) return;
+    const telOk = /^(\+?506)?\d{8}$/.test($("#f-tel").value.replace(/[\s-]/g, ""));
+    if (!telOk) {
+      $("#f-tel").setAttribute("aria-invalid", "true"); $("#f-tel").focus();
+      toast("Escribí tu número de WhatsApp (8 dígitos)"); return;
+    }
+    $("#f-tel").removeAttribute("aria-invalid");
+    try { localStorage.setItem("lb-cliente", JSON.stringify({ n: $("#f-nombre").value.trim(), t: $("#f-tel").value.trim() })); } catch {}
     enviando = true;
     const send = $("#send"); const txt = send.textContent;
     send.textContent = "Registrando pedido…"; send.setAttribute("aria-busy", "true");
@@ -243,6 +253,7 @@
     render();
   });
   $("#expres-note").textContent = N.expres;
+  try { const c = JSON.parse(localStorage.getItem("lb-cliente") || "null"); if (c) { $("#f-nombre").value = c.n || ""; $("#f-tel").value = c.t || ""; } } catch {}
   $("#clear").addEventListener("click", () => { cart = {}; save(); render(); });
 
   const drawer = $("#drawer");

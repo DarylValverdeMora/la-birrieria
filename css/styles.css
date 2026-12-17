@@ -412,3 +412,5 @@ p { margin: 0; }
   .foot-links { justify-content: flex-end; }
   .foot-small { grid-column: 1 / -1; }
 }
+
+.field input[aria-invalid="true"] { border-color: var(--fuego); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fuego) 30%, transparent); }

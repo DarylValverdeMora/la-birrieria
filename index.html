@@ -224,6 +224,9 @@
     <label class="field">Tu nombre
       <input id="f-nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ej. Daniela">
     </label>
+    <label class="field">Tu WhatsApp
+      <input id="f-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="Ej. 8888 1234" required>
+    </label>
     <label class="field" id="dir-field" hidden>Dirección y señas
       <textarea id="f-dir" rows="2" maxlength="240" placeholder="Barrio, casa, color del portón…"></textarea>
     </label>
@@ -233,7 +236,7 @@
     <p class="fine" id="expres-note" hidden></p>
 
     <a class="btn btn-fire btn-block" id="send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
-    <p class="fine">Guardamos tu nombre, dirección y nota solo para preparar y entregar este pedido.</p>
+    <p class="fine">Guardamos tu nombre, teléfono, dirección y nota solo para preparar, confirmar y entregar este pedido.</p>
     <p class="fine">Se abre WhatsApp con tu pedido escrito. El local te confirma el total y el tiempo de entrega. ¿No abre? Escribí al <strong data-tel>7151-2453</strong>.</p>
     <button class="link" type="button" id="clear">Vaciar pedido</button>
   </form>

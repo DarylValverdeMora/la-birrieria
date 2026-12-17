@@ -53,9 +53,11 @@
   $$("[data-logout]").forEach((b) => b.addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); }));
 
   /* ---------- Datos ---------- */
+  let ultimaLimpieza = 0;
   async function cargar() {
+    if (Date.now() - ultimaLimpieza > 60000) { ultimaLimpieza = Date.now(); await sb.rpc("expirar_sin_confirmar"); }
     const { data, error } = await sb.from("pedidos")
-      .select("id, numero, creado, origen, estado, entrega, cliente, direccion, nota, total, pedido_items(nombre, variante, cantidad, nota)")
+      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, total, pedido_items(nombre, variante, cantidad, nota)")
       .in("estado", COLS.map((c) => c.id))
       .order("creado", { ascending: true });
     if (error) { toast("No se pudieron cargar los pedidos. Revisá la conexión."); return; }
@@ -68,6 +70,7 @@
     S.primeraCarga = false;
     S.pedidos = data;
     render();
+    setTimeout(() => { S.flash = new Set(); }, 3000);
   }
 
   let canal, tCarga;
@@ -85,7 +88,7 @@
         if (st === "SUBSCRIBED") cargar();
       });
     setInterval(cargar, 60000);                // respaldo por si se cae el tiempo real
-    setInterval(() => $$(".age").forEach(pintarEdad), 30000);
+    setInterval(render, 30000);
   }
 
   async function cambiarEstado(id, estado, extra = {}) {
@@ -107,6 +110,14 @@
     el.classList.toggle("late", m >= 25);
   }
 
+  function waCliente(p) {
+    const txt = p.estado === "por_confirmar"
+      ? `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria. ¿Confirmás tu pedido #${p.numero} por ${crc(p.total)}?`
+      : p.estado === "listo"
+        ? `Hola${p.cliente ? " " + p.cliente : ""}, tu pedido #${p.numero} de La Birrieria ya está listo.`
+        : `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria sobre tu pedido #${p.numero}.`;
+    return `https://wa.me/506${p.telefono}?text=${encodeURIComponent(txt)}`;
+  }
   function tarjeta(p) {
     const o = ORIGEN[p.origen] || ORIGEN.web;
     const quien = p.origen === "web"
@@ -118,6 +129,8 @@
       <div class="card-top"><span class="card-num">#${p.numero}</span><span class="chip">${o.t}</span><span class="age" data-t="${p.creado}"></span></div>
       <p class="card-who">${quien}</p>
       <ul class="items">${items || "<li><span>Sin productos</span></li>"}</ul>
+      ${p.estado === "por_confirmar" && minutos(p.creado) >= 10 ? `<p class="aviso">⚠️ Sin mensaje de WhatsApp todavía</p>` : ""}
+      ${p.telefono ? `<p class="tel">📞 <span>${esc(p.telefono.replace(/(\d{4})(\d{4})/, "$1 $2"))}</span><a class="wa" href="${waCliente(p)}" target="_blank" rel="noopener">Escribirle</a></p>` : ""}
       ${p.nota ? `<p class="note">📝 ${esc(p.nota)}</p>` : ""}
       <div class="card-total"><span>Total</span><strong>${crc(p.total)}</strong></div>
       <div class="card-actions">
@@ -176,7 +189,7 @@
     T.pedido = pedido; T.items = new Map(); T.cat = ""; T.q = "";
     $("#sh-title").textContent = pedido ? `Agregar al pedido #${pedido.numero} · ${pedido.cliente || ""}` : "Nuevo pedido";
     $("#sh-who").hidden = !!pedido;
-    $("#sh-cliente").value = ""; $("#sh-nota").value = ""; $("#sh-search").value = "";
+    $("#sh-cliente").value = ""; $("#sh-tel").value = ""; $("#sh-nota").value = ""; $("#sh-search").value = "";
     $("#sh-nota").closest(".field").hidden = !!pedido;
     $("#sh-error").hidden = true;
     pintarSheet();
@@ -225,7 +238,7 @@
     const btn = $("#sh-send"); btn.disabled = true;
     const res = T.pedido
       ? await sb.rpc("agregar_a_pedido", { p_pedido: T.pedido.id, p_items: items })
-      : await sb.rpc("crear_pedido_local", { p_origen: new FormData($("#sh-form")).get("origen"), p_cliente: cliente, p_items: items, p_nota: $("#sh-nota").value.trim() });
+      : await sb.rpc("crear_pedido_local", { p_origen: new FormData($("#sh-form")).get("origen"), p_cliente: cliente, p_items: items, p_nota: $("#sh-nota").value.trim(), p_telefono: $("#sh-tel").value.trim() });
     btn.disabled = false;
     if (res.error) { err.textContent = "No se pudo guardar: " + (res.error.message || "revisá la conexión."); err.hidden = false; return; }
     $("#sheet").close();
