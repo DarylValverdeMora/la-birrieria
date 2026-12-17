@@ -60,7 +60,11 @@
       .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, total, pedido_items(nombre, variante, cantidad, nota)")
       .in("estado", COLS.map((c) => c.id))
       .order("creado", { ascending: true });
-    if (error) { toast("No se pudieron cargar los pedidos. Revisá la conexión."); return; }
+    if (error) {
+      console.error("Pedidos:", error);
+      toast(error.code === "42703" ? "Falta actualizar la base de datos (correr etapa3b.sql)." : "No se pudieron cargar los pedidos. Revisá la conexión.");
+      render(); return;
+    }
     const nuevos = data.filter((p) => !S.conocidos.has(p.id));
     if (!S.primeraCarga && nuevos.some((p) => p.estado === "por_confirmar" || p.estado === "nuevo")) {
       sonar(); notificar(nuevos[nuevos.length - 1]);
