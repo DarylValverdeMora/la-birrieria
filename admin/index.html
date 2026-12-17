@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es-CR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel · La Birrieria</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2A1A12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&family=Lilita+One&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+<!-- Inicio de sesión -->
+<main class="login" id="login" hidden>
+  <form class="login-card" id="login-form" novalidate>
+    <img src="icon-192.png" alt="" width="72" height="72">
+    <h1>Panel de pedidos</h1>
+    <p class="muted">La Birrieria · solo personal</p>
+    <label class="field">Correo
+      <input id="l-email" type="email" autocomplete="username" required>
+    </label>
+    <label class="field">Contraseña
+      <input id="l-pass" type="password" autocomplete="current-password" required>
+    </label>
+    <p class="error" id="l-error" role="alert" hidden></p>
+    <button class="btn btn-fire" type="submit" id="l-btn">Entrar</button>
+  </form>
+</main>
+
+<!-- Sin permiso -->
+<main class="login" id="noaccess" hidden>
+  <div class="login-card">
+    <h1>Sin acceso</h1>
+    <p class="muted">Esta cuenta todavía no tiene permiso para ver pedidos. Pedile al administrador que la active.</p>
+    <button class="btn btn-ghost" type="button" data-logout>Salir</button>
+  </div>
+</main>
+
+<!-- Tablero -->
+<div class="app" id="app" hidden>
+  <header class="bar">
+    <div class="bar-brand">
+      <img src="icon-192.png" alt="" width="36" height="36">
+      <div>
+        <strong>Pedidos</strong>
+        <span id="who" class="muted"></span>
+      </div>
+    </div>
+    <div class="bar-live" id="live" title="Conexión en tiempo real"><span class="dot"></span><span id="live-txt">Conectando…</span></div>
+    <div class="bar-actions">
+      <button class="btn btn-sound" type="button" id="sound" aria-pressed="false">🔔 Activar sonido</button>
+      <button class="btn btn-ghost" type="button" data-logout>Salir</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Columnas"></nav>
+  <section class="board" id="board" aria-live="polite"></section>
+</div>
+
+<!-- Cerrar pedido: método de pago -->
+<dialog class="modal" id="pay">
+  <form method="dialog" class="modal-in" id="pay-form">
+    <h2 id="pay-title">Entregar pedido</h2>
+    <p class="muted" id="pay-total"></p>
+    <fieldset class="pay-opts">
+      <legend>¿Cómo pagó?</legend>
+      <label><input type="radio" name="pago" value="efectivo" checked> Efectivo</label>
+      <label><input type="radio" name="pago" value="sinpe"> SINPE</label>
+      <label><input type="radio" name="pago" value="tarjeta"> Tarjeta</label>
+    </fieldset>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn btn-fire" value="ok">Marcar entregado y pagado</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../js/data.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

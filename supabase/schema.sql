@@ -258,3 +258,14 @@ insert into public.menu (id, item_id, variante, categoria, nombre, precio, orden
   ('refresco|1,5 L', 'refresco', '1,5 L', 'Refrescos', 'Refresco', 1600, 700),
   ('refresco|2,5 L', 'refresco', '2,5 L', 'Refrescos', 'Refresco', 1800, 710)
 on conflict (id) do update set item_id = excluded.item_id, variante = excluded.variante, categoria = excluded.categoria, nombre = excluded.nombre, precio = excluded.precio, orden = excluded.orden;
+
+-- =====================================================================
+-- Etapa 2 · Dar acceso al panel
+-- 1) Supabase → Authentication → Users → Add user → Create new user
+--    (correo + contraseña, marcar "Auto Confirm User").
+-- 2) Correr esto cambiando el correo, el nombre y el rol ('admin' o 'cocina'):
+--
+-- insert into public.perfiles (user_id, nombre, rol)
+-- select id, 'Dueño', 'admin' from auth.users where email = 'correo@ejemplo.com'
+-- on conflict (user_id) do update set nombre = excluded.nombre, rol = excluded.rol;
+-- =====================================================================
