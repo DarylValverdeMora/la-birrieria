@@ -33,6 +33,7 @@
     S.perfil = perfil;
     $("#who").textContent = `${perfil.nombre || session.user.email} · ${perfil.rol === "admin" ? "Administrador" : "Cocina"}`;
     show("#app");
+    cargarMenu();
     await cargar();
     escuchar();
   }
@@ -122,6 +123,7 @@
       <div class="card-actions">
         ${ANTERIOR[p.estado] ? `<button class="btn btn-soft" data-back="${p.id}" aria-label="Devolver el pedido ${p.numero} al paso anterior">↩</button>` : ""}
         ${p.estado === "por_confirmar" ? `<button class="btn btn-soft" data-noconf="${p.id}">No confirmado</button>` : ""}
+        ${p.estado !== "por_confirmar" ? `<button class="btn btn-add" data-add="${p.id}" aria-label="Agregar productos al pedido ${p.numero}">+ Agregar</button>` : ""}
         <button class="btn ${p.estado === "listo" ? "btn-fire" : "btn-next"}" data-next="${p.id}">${BOTON[p.estado]}</button>
       </div>
     </article>`;
@@ -150,6 +152,7 @@
   $("#board").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.add) { const pa = S.pedidos.find((x) => x.id === b.dataset.add); if (pa) abrirSheet(pa); return; }
     const id = b.dataset.next || b.dataset.back || b.dataset.noconf;
     const p = S.pedidos.find((x) => x.id === id);
     if (!p) return;
@@ -157,6 +160,78 @@
     if (b.dataset.noconf) return cambiarEstado(id, "no_confirmado");
     if (p.estado === "listo") return abrirPago(p);
     cambiarEstado(id, SIGUIENTE[p.estado]);
+  });
+
+  /* ---------- Tomar pedido en el local ---------- */
+  let MENU = [];
+  async function cargarMenu() {
+    const { data, error } = await sb.from("menu").select("id, variante, categoria, nombre, precio, orden").eq("disponible", true).order("orden");
+    if (!error) MENU = data;
+  }
+  const T = { pedido: null, items: new Map(), cat: "", q: "" };
+  const etiqueta = (m) => m.nombre + (m.variante ? " " + m.variante.replace(" ×", " u.") : "");
+
+  function abrirSheet(pedido = null) {
+    if (!MENU.length) { cargarMenu().then(() => MENU.length ? abrirSheet(pedido) : toast("No se pudo cargar el menú. Revisá la conexión.")); return; }
+    T.pedido = pedido; T.items = new Map(); T.cat = ""; T.q = "";
+    $("#sh-title").textContent = pedido ? `Agregar al pedido #${pedido.numero} · ${pedido.cliente || ""}` : "Nuevo pedido";
+    $("#sh-who").hidden = !!pedido;
+    $("#sh-cliente").value = ""; $("#sh-nota").value = ""; $("#sh-search").value = "";
+    $("#sh-nota").closest(".field").hidden = !!pedido;
+    $("#sh-error").hidden = true;
+    pintarSheet();
+    $("#sheet").showModal();
+    if (!pedido) $("#sh-cliente").focus();
+  }
+  function pintarSheet() {
+    const cats = [...new Set(MENU.map((m) => m.categoria))];
+    $("#sh-cats").innerHTML = [`<button type="button" data-cat="" aria-pressed="${!T.cat}">Todo</button>`]
+      .concat(cats.map((c) => `<button type="button" data-cat="${esc(c)}" aria-pressed="${T.cat === c}">${esc(c)}</button>`)).join("");
+    const q = T.q.toLowerCase();
+    const lista = MENU.filter((m) => (!T.cat || m.categoria === T.cat) && (!q || etiqueta(m).toLowerCase().includes(q)));
+    $("#sh-grid").innerHTML = lista.map((m) =>
+      `<button type="button" class="prod${T.items.has(m.id) ? " in" : ""}" data-prod="${esc(m.id)}"><b>${esc(etiqueta(m))}</b><span>${crc(m.precio)}</span></button>`).join("")
+      || `<p class="tk-empty">Nada coincide con la búsqueda.</p>`;
+    let total = 0;
+    const filas = [...T.items.values()].map(({ m, qty }) => {
+      total += m.precio * qty;
+      return `<li><span class="n">${esc(etiqueta(m))}</span><span class="p">${crc(m.precio * qty)}</span>
+        <div class="q"><button type="button" data-q="-1" data-id="${esc(m.id)}" aria-label="Quitar uno">−</button><output>${qty}</output><button type="button" data-q="1" data-id="${esc(m.id)}" aria-label="Agregar uno">+</button></div></li>`;
+    });
+    $("#sh-tk").innerHTML = filas.join("") || `<li class="tk-empty">Tocá un producto para agregarlo.</li>`;
+    $("#sh-total").textContent = crc(total);
+  }
+  $("#nuevo").addEventListener("click", () => abrirSheet());
+  $("#sh-close").addEventListener("click", () => $("#sheet").close());
+  $("#sh-search").addEventListener("input", (e) => { T.q = e.target.value; pintarSheet(); });
+  $("#sh-cats").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (b) { T.cat = b.dataset.cat; pintarSheet(); } });
+  $("#sh-grid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-prod]"); if (!b) return;
+    const m = MENU.find((x) => x.id === b.dataset.prod); if (!m) return;
+    const it = T.items.get(m.id) || { m, qty: 0 }; it.qty++; T.items.set(m.id, it); pintarSheet();
+  });
+  $("#sh-tk").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-q]"); if (!b) return;
+    const it = T.items.get(b.dataset.id); if (!it) return;
+    it.qty += Number(b.dataset.q); if (it.qty <= 0) T.items.delete(b.dataset.id); pintarSheet();
+  });
+  $("#sh-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#sh-error"); err.hidden = true;
+    const items = [...T.items.values()].map(({ m, qty }) => ({ id: m.id, cantidad: qty }));
+    const cliente = $("#sh-cliente").value.trim();
+    if (!T.pedido && !cliente) { err.textContent = "Escribí el nombre del cliente."; err.hidden = false; $("#sh-cliente").focus(); return; }
+    if (!items.length) { err.textContent = "Agregá al menos un producto."; err.hidden = false; return; }
+    const btn = $("#sh-send"); btn.disabled = true;
+    const res = T.pedido
+      ? await sb.rpc("agregar_a_pedido", { p_pedido: T.pedido.id, p_items: items })
+      : await sb.rpc("crear_pedido_local", { p_origen: new FormData($("#sh-form")).get("origen"), p_cliente: cliente, p_items: items, p_nota: $("#sh-nota").value.trim() });
+    btn.disabled = false;
+    if (res.error) { err.textContent = "No se pudo guardar: " + (res.error.message || "revisá la conexión."); err.hidden = false; return; }
+    $("#sheet").close();
+    if (T.pedido) toast(`Productos agregados al pedido #${T.pedido.numero}`);
+    else { const n = (Array.isArray(res.data) ? res.data[0] : res.data)?.numero; toast(`Pedido #${n} enviado a cocina`); }
+    cargar();
   });
 
   /* ---------- Entregar y cobrar ---------- */
@@ -186,7 +261,7 @@
       if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
     }
     $("#sound").setAttribute("aria-pressed", S.sonido);
-    $("#sound").textContent = S.sonido ? "🔔 Sonido activo" : "🔔 Activar sonido";
+    $("#sound").textContent = S.sonido ? "🔔 Sonido activo" : "🔔 Sonido";
   });
   function sonar() {
     if (!S.sonido || !audio) return;

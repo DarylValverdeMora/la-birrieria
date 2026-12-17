@@ -54,7 +54,8 @@
     </div>
     <div class="bar-live" id="live" title="Conexión en tiempo real"><span class="dot"></span><span id="live-txt">Conectando…</span></div>
     <div class="bar-actions">
-      <button class="btn btn-sound" type="button" id="sound" aria-pressed="false">🔔 Activar sonido</button>
+      <button class="btn btn-fire" type="button" id="nuevo">+ Nuevo pedido</button>
+      <button class="btn btn-sound" type="button" id="sound" aria-pressed="false">🔔 Sonido</button>
       <button class="btn btn-ghost" type="button" data-logout>Salir</button>
     </div>
   </header>
@@ -77,6 +78,40 @@
     <div class="modal-actions">
       <button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button>
       <button class="btn btn-fire" value="ok">Marcar entregado y pagado</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Tomar pedido en el local -->
+<dialog class="sheet" id="sheet" aria-labelledby="sh-title">
+  <form class="sheet-in" id="sh-form" novalidate>
+    <header class="sh-head">
+      <h2 id="sh-title">Nuevo pedido</h2>
+      <button class="x" type="button" id="sh-close" aria-label="Cerrar">×</button>
+    </header>
+    <div class="sh-who" id="sh-who">
+      <div class="seg" role="radiogroup" aria-label="Tipo de pedido">
+        <label><input type="radio" name="origen" value="local" checked> 🍽️ Comer aquí</label>
+        <label><input type="radio" name="origen" value="llevar"> 🛍️ Para llevar</label>
+      </div>
+      <label class="field">Nombre del cliente
+        <input id="sh-cliente" type="text" maxlength="60" autocomplete="off" placeholder="Ej. Carlos">
+      </label>
+    </div>
+    <div class="sh-body">
+      <div class="sh-menu">
+        <input class="sh-search" id="sh-search" type="search" placeholder="Buscar producto" aria-label="Buscar producto">
+        <div class="sh-cats" id="sh-cats"></div>
+        <div class="sh-grid" id="sh-grid"></div>
+      </div>
+      <aside class="sh-ticket" aria-label="Productos del pedido">
+        <ul class="tk" id="sh-tk"></ul>
+        <label class="field">Nota para la cocina
+          <input id="sh-nota" type="text" maxlength="240" placeholder="Ej. sin cebolla">
+        </label>
+        <p class="error" id="sh-error" role="alert" hidden></p>
+        <button class="btn btn-fire btn-send" type="submit" id="sh-send">Enviar a cocina · <span id="sh-total">₡0</span></button>
+      </aside>
     </div>
   </form>
 </dialog>
