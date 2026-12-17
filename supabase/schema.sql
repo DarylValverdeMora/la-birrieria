@@ -101,6 +101,13 @@ create policy "personal actualiza pedidos" on public.pedidos for update
 drop policy if exists "personal lee items" on public.pedido_items;
 create policy "personal lee items" on public.pedido_items for select using (public.es_personal());
 
+-- Permisos de lectura y escritura (las reglas RLS de arriba deciden qué filas ve cada quien).
+grant usage on schema public to anon, authenticated;
+grant select on public.menu to anon, authenticated;
+grant select on public.perfiles to authenticated;
+grant select, update on public.pedidos to authenticated;
+grant select on public.pedido_items to authenticated;
+
 -- Desde la página nadie escribe directo en las tablas: solo por la función de abajo.
 revoke insert, update, delete on public.menu, public.pedidos, public.pedido_items, public.perfiles from anon;
 revoke insert, delete on public.pedidos, public.pedido_items from authenticated;
