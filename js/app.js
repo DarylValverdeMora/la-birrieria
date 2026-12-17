@@ -48,24 +48,32 @@
     $$("[data-drip] path").forEach((el) => el.setAttribute("d", p));
   })();
 
-  /* ---------- Favoritos ---------- */
-  $("#favs").innerHTML = favoritos.map((f, i) => `
+  /* ---------- Menú (precios y agotados vienen de la base; data.js es el respaldo) ---------- */
+  const index = {};
+  menu.forEach((c) => c.items.forEach((it) => (index[it.id] = it)));
+  const AGOTADO = new Set();                       // ids del menú: item o item|variante
+  const mid = (id, v) => (v ? `${id}|${v}` : id);
+  let PAUSA = null;                                // mensaje si los pedidos web están pausados
+
+  function pintarMenu() {
+    $("#favs").innerHTML = favoritos.map((f, i) => {
+      const it = index[f.id];
+      const precio = it ? (it.variantes ? (it.variantes.find(([v]) => v === f.variante) || it.variantes[0])[1] : it.precio) : f.desde;
+      const off = AGOTADO.has(mid(f.id, f.variante));
+      return `
     <article class="fav">
       ${i === 0 ? '<span class="fav-badge">El clásico</span>' : ""}
       <div class="fav-img"><img src="${f.img}" alt="${esc(f.nombre)}" width="${f.w}" height="${f.h}" loading="${i ? "lazy" : "eager"}"></div>
       <div class="fav-body">
-        <div class="fav-top"><h3>${esc(f.nombre)}</h3><span class="fav-price">${f.variante ? "<small>desde</small>" : ""}${crc(f.desde)}</span></div>
+        <div class="fav-top"><h3>${esc(f.nombre)}</h3><span class="fav-price">${f.variante ? "<small>desde</small>" : ""}${crc(precio)}</span></div>
         <p>${esc(f.texto)}</p>
-        <button class="btn btn-fire" type="button" data-add="${f.id}" ${f.variante ? `data-var="${esc(f.variante)}"` : ""}>Agregar${f.boton ? " " + esc(f.boton) : ""}</button>
+        <button class="btn btn-fire" type="button" data-add="${f.id}" ${f.variante ? `data-var="${esc(f.variante)}"` : ""} ${off ? 'disabled aria-disabled="true"' : ""}>${off ? "Agotado hoy" : "Agregar" + (f.boton ? " " + esc(f.boton) : "")}</button>
       </div>
-    </article>`).join("");
+    </article>`;
+    }).join("");
 
-  /* ---------- Menú ---------- */
-  const index = {};
-  menu.forEach((c) => c.items.forEach((it) => (index[it.id] = it)));
-
-  $("#cats").innerHTML = menu.map((c) => `<button class="cat" type="button" data-cat="${c.id}">${esc(c.titulo)}</button>`).join("");
-  $("#board").innerHTML = menu.map((c) => `
+    $("#cats").innerHTML = menu.map((c) => `<button class="cat" type="button" data-cat="${c.id}">${esc(c.titulo)}</button>`).join("");
+    $("#board").innerHTML = menu.map((c) => `
     <section class="block" id="${c.id}" aria-labelledby="${c.id}-t">
       <div class="block-head">${FLAME}<h3 id="${c.id}-t">${esc(c.titulo)}</h3></div>
       ${c.nota ? `<p class="block-note">${esc(c.nota)}</p>` : ""}
@@ -75,27 +83,70 @@
             <div class="it-row"><span class="it-name">${esc(it.nombre)}</span></div>
             ${it.desc ? `<p class="it-desc">${esc(it.desc)}</p>` : ""}
             <div class="vars">
-              ${it.variantes.map(([v, p]) => `<button class="var" type="button" data-add="${it.id}" data-var="${esc(v)}" aria-label="Agregar ${esc(it.nombre)} ${esc(v)} por ${crc(p)}"><b>${esc(v)}</b><span>${crc(p)}</span></button>`).join("")}
+              ${it.variantes.map(([v, p]) => AGOTADO.has(mid(it.id, v))
+                ? `<button class="var off" type="button" disabled aria-label="${esc(it.nombre)} ${esc(v)}: agotado"><b>${esc(v)}</b><span>Agotado</span></button>`
+                : `<button class="var" type="button" data-add="${it.id}" data-var="${esc(v)}" aria-label="Agregar ${esc(it.nombre)} ${esc(v)} por ${crc(p)}"><b>${esc(v)}</b><span>${crc(p)}</span></button>`).join("")}
             </div>
           </li>` : `
-          <li class="it">
+          <li class="it${AGOTADO.has(it.id) ? " off" : ""}">
             <div class="it-row">
               <span class="it-name">${esc(it.nombre)}</span><span class="dots"></span>
-              <span class="it-price">${crc(it.precio)}</span>
-              <button class="add" type="button" data-add="${it.id}" aria-label="Agregar ${esc(it.nombre)}">+</button>
+              <span class="it-price">${AGOTADO.has(it.id) ? "Agotado" : crc(it.precio)}</span>
+              ${AGOTADO.has(it.id) ? `<span class="add add-off" aria-hidden="true">–</span>` : `<button class="add" type="button" data-add="${it.id}" aria-label="Agregar ${esc(it.nombre)}">+</button>`}
             </div>
             ${it.desc ? `<p class="it-desc">${esc(it.desc)}</p>` : ""}
           </li>`).join("")}
       </ul>
     </section>`).join("");
+    observarBloques();
+  }
+
+  async function menuDesdeBase() {
+    if (!SB || !SB.url) return;
+    const H = { apikey: SB.key };
+    try {
+      const [rows, aj] = await Promise.all([
+        fetch(`${SB.url}/rest/v1/menu?select=id,item_id,variante,precio,disponible`, { headers: H }).then((r) => (r.ok ? r.json() : null)),
+        fetch(`${SB.url}/rest/v1/ajustes?select=pedidos_web,mensaje_pausa`, { headers: H }).then((r) => (r.ok ? r.json() : null)),
+      ]);
+      if (Array.isArray(rows) && rows.length) {
+        const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+        AGOTADO.clear();
+        Object.values(index).forEach((it) => {
+          if (it.variantes) it.variantes.forEach((pair) => {
+            const r = byId[mid(it.id, pair[0])];
+            if (r) { pair[1] = r.precio; if (!r.disponible) AGOTADO.add(r.id); }
+          });
+          else { const r = byId[it.id]; if (r) { it.precio = r.precio; if (!r.disponible) AGOTADO.add(r.id); } }
+        });
+        // El carrito guardado se pone al día: precios nuevos y fuera lo agotado.
+        Object.entries(cart).forEach(([k, l]) => {
+          const r = byId[mid(l.id, l.variante)];
+          if (!r || !r.disponible) delete cart[k]; else l.precio = r.precio;
+        });
+        save(); pintarMenu(); render();
+      }
+      if (Array.isArray(aj) && aj[0] && aj[0].pedidos_web === false) { PAUSA = aj[0].mensaje_pausa; mostrarPausa(); }
+    } catch {}
+  }
+
+  function mostrarPausa() {
+    const el = $("#pausa");
+    if (!el) return;
+    el.textContent = PAUSA; el.hidden = !PAUSA;
+    render();
+  }
 
   // Chips de categorías: saltan a la sección y marcan la visible.
   $("#cats").addEventListener("click", (e) => {
     const b = e.target.closest("[data-cat]");
     if (b) document.getElementById(b.dataset.cat).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((ents) => {
+  let io = null;
+  function observarBloques() {
+    if (!("IntersectionObserver" in window)) return;
+    io?.disconnect();
+    io = new IntersectionObserver((ents) => {
       ents.forEach((en) => {
         if (!en.isIntersecting) return;
         $$(".cat").forEach((c) => c.setAttribute("aria-current", c.dataset.cat === en.target.id ? "true" : "false"));
@@ -178,7 +229,7 @@
     $("#empty").hidden = n > 0;
     $("#total").textContent = crc(total());
     const send = $("#send");
-    if (n > 0) { send.href = waLink(message()); send.removeAttribute("aria-disabled"); send.tabIndex = 0; }
+    if (n > 0 && !PAUSA) { send.href = waLink(message()); send.removeAttribute("aria-disabled"); send.tabIndex = 0; }
     else { send.href = "#"; send.setAttribute("aria-disabled", "true"); send.tabIndex = -1; }
   }
 
@@ -221,6 +272,7 @@
   let enviando = false;
   $("#send").addEventListener("click", async (e) => {
     e.preventDefault();
+    if (PAUSA) { toast("Los pedidos por la página están pausados"); return; }
     if (!count() || enviando) return;
     const telOk = /^(\+?506)?\d{8}$/.test($("#f-tel").value.replace(/[\s-]/g, ""));
     if (!telOk) {
@@ -279,5 +331,7 @@
     clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1600);
   }
 
+  pintarMenu();
   render();
+  menuDesdeBase();
 })();

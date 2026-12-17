@@ -60,9 +60,86 @@
     </div>
   </header>
 
-  <nav class="tabs" id="tabs" aria-label="Columnas"></nav>
-  <section class="board" id="board" aria-live="polite"></section>
+  <nav class="views" id="views" aria-label="Secciones" hidden>
+    <button type="button" data-view="pedidos" aria-current="page">Pedidos</button>
+    <button type="button" data-view="resumen">Resumen del día</button>
+    <button type="button" data-view="historial">Historial</button>
+    <button type="button" data-view="menu" hidden>Menú</button>
+    <button type="button" data-view="usuarios">Usuarios</button>
+    <button type="button" class="pausa-btn" id="pausa-web" hidden></button>
+  </nav>
+
+  <div id="v-pedidos">
+    <nav class="tabs" id="tabs" aria-label="Columnas"></nav>
+    <section class="board" id="board" aria-live="polite"></section>
+  </div>
+
+  <section class="view" id="v-resumen" hidden>
+    <div class="view-head">
+      <h2>Resumen del día</h2>
+      <label class="inline">Día <input type="date" id="r-dia"></label>
+      <button class="btn btn-ghost" type="button" id="r-ref">Actualizar</button>
+    </div>
+    <div id="r-body"><p class="muted">Cargando…</p></div>
+  </section>
+
+  <section class="view" id="v-historial" hidden>
+    <div class="view-head">
+      <h2>Historial</h2>
+      <label class="inline">Desde <input type="date" id="h-desde"></label>
+      <label class="inline">Hasta <input type="date" id="h-hasta"></label>
+      <select id="h-estado" aria-label="Estado">
+        <option value="">Todos los estados</option>
+        <option value="entregado">Entregados</option>
+        <option value="no_confirmado">No confirmados</option>
+        <option value="cancelado">Cancelados</option>
+        <option value="abiertos">Abiertos</option>
+      </select>
+      <input type="search" id="h-q" placeholder="Número, nombre o teléfono" aria-label="Buscar en el historial">
+    </div>
+    <div class="tablewrap"><table class="hist"><thead><tr><th>#</th><th>Hora</th><th>Tipo</th><th>Cliente</th><th>Productos</th><th>Estado</th><th>Pago</th><th class="r">Total</th></tr></thead><tbody id="h-rows"></tbody></table></div>
+    <p class="muted" id="h-info"></p>
+  </section>
+
+  <section class="view" id="v-menu" hidden>
+    <div class="view-head">
+      <h2>Menú</h2>
+      <input type="search" id="m-q" placeholder="Buscar producto" aria-label="Buscar producto">
+      <p class="muted">Los cambios se ven en la página al recargar.</p>
+    </div>
+    <div id="m-body"></div>
+  </section>
+
+  <section class="view" id="v-usuarios" hidden>
+    <div class="view-head"><h2>Usuarios</h2></div>
+    <form class="u-new" id="u-form" novalidate>
+      <h3>Nueva cuenta</h3>
+      <label class="field">Nombre<input id="u-nombre" maxlength="60" placeholder="Ej. Cocina tarde"></label>
+      <label class="field">Correo<input id="u-email" type="email" autocomplete="off" placeholder="cocina@ejemplo.com"></label>
+      <label class="field">Contraseña<input id="u-pass" type="text" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+      <label class="field">Rol<select id="u-rol"><option value="cocina">Cocina</option><option value="admin">Administrador</option></select></label>
+      <button class="btn btn-fire" type="submit">Crear cuenta</button>
+      <p class="error" id="u-error" role="alert" hidden></p>
+    </form>
+    <div id="u-list"></div>
+  </section>
 </div>
+
+<!-- Confirmar pedido exprés: costo de envío -->
+<dialog class="modal" id="envio">
+  <form method="dialog" class="modal-in">
+    <h2 id="env-title">Confirmar pedido</h2>
+    <p class="muted" id="env-sub"></p>
+    <label class="field">Costo de envío (₡)
+      <input id="env-monto" type="number" min="0" step="100" inputmode="numeric" value="0">
+    </label>
+    <p class="muted" id="env-total"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn btn-fire" value="ok">Confirmar y pasar a cocina</button>
+    </div>
+  </form>
+</dialog>
 
 <!-- Cerrar pedido: método de pago -->
 <dialog class="modal" id="pay">

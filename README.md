@@ -21,3 +21,9 @@ Subilo a su repo de GitHub e importalo en Vercel (framework: Other, sin build co
 Pegalo completo en Supabase → SQL Editor → Run. Se puede volver a correr: actualiza menú y funciones sin borrar pedidos.
 Si cambiás precios en `js/data.js`, regenerá el bloque del menú y corré el script otra vez.
 La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el servidor) y después abre WhatsApp con el número.
+
+## Panel (/admin)
+- Cocina: tablero de pedidos en tiempo real, crear pedidos de comer aquí / para llevar, cobrar.
+- Administrador: además resumen del día, historial, pausar pedidos web y usuarios.
+- Cuentas con `edita_menu = true` (limboh): editor de precios y agotados. La página lee el menú desde Supabase; `js/data.js` queda como respaldo y para descripciones.
+- Usuarios: Edge Function `supabase/functions/usuarios` (crear, cambiar rol o contraseña, quitar).

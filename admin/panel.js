@@ -28,11 +28,12 @@
 
   async function arrancar(session) {
     if (!session) { show("#login"); return; }
-    const { data: perfil } = await sb.from("perfiles").select("rol, nombre").eq("user_id", session.user.id).maybeSingle();
+    const { data: perfil } = await sb.from("perfiles").select("rol, nombre, edita_menu").eq("user_id", session.user.id).maybeSingle();
     if (!perfil) { show("#noaccess"); return; }
     S.perfil = perfil;
     $("#who").textContent = `${perfil.nombre || session.user.email} · ${perfil.rol === "admin" ? "Administrador" : "Cocina"}`;
     show("#app");
+    if (perfil.rol === "admin" || perfil.edita_menu) iniciarDueño();
     cargarMenu();
     await cargar();
     escuchar();
@@ -57,7 +58,7 @@
   async function cargar() {
     if (Date.now() - ultimaLimpieza > 60000) { ultimaLimpieza = Date.now(); await sb.rpc("expirar_sin_confirmar"); }
     const { data, error } = await sb.from("pedidos")
-      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, total, pedido_items(nombre, variante, cantidad, nota)")
+      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, pedido_items(nombre, variante, cantidad, nota)")
       .in("estado", COLS.map((c) => c.id))
       .order("creado", { ascending: true });
     if (error) {
@@ -176,6 +177,7 @@
     if (b.dataset.back) return cambiarEstado(id, ANTERIOR[p.estado]);
     if (b.dataset.noconf) return cambiarEstado(id, "no_confirmado");
     if (p.estado === "listo") return abrirPago(p);
+    if (p.estado === "por_confirmar" && p.entrega === "expres") return abrirEnvio(p);
     cambiarEstado(id, SIGUIENTE[p.estado]);
   });
 
@@ -298,6 +300,225 @@
 
   let tt;
   function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2200); }
+
+  /* ---------- Confirmar exprés con costo de envío ---------- */
+  let confirmando = null;
+  function abrirEnvio(p) {
+    confirmando = p;
+    $("#env-title").textContent = `Confirmar pedido #${p.numero}`;
+    $("#env-sub").textContent = `Exprés a: ${p.direccion || "sin dirección"}. Poné el costo de envío que acordaron por WhatsApp.`;
+    $("#env-monto").value = p.ajuste || 0;
+    const tot = () => ($("#env-total").textContent = `Total con envío: ${crc((p.subtotal || 0) + (+$("#env-monto").value || 0))}`);
+    $("#env-monto").oninput = tot; tot();
+    $("#envio").showModal();
+  }
+  $("#envio").addEventListener("close", () => {
+    if ($("#envio").returnValue === "ok" && confirmando) {
+      const monto = Math.max(0, Math.round(+$("#env-monto").value || 0));
+      cambiarEstado(confirmando.id, "nuevo", { ajuste: monto });
+    }
+    confirmando = null;
+  });
+
+  /* ---------- Vistas del dueño ---------- */
+  const hoyCR = () => new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
+  const ESTADO_TXT = { por_confirmar: "Por confirmar", nuevo: "Nuevo", preparando: "En preparación", listo: "Listo", entregado: "Entregado", no_confirmado: "No confirmado", cancelado: "Cancelado" };
+  const PAGO_TXT = { efectivo: "Efectivo", sinpe: "SINPE", tarjeta: "Tarjeta", sin_marcar: "Sin marcar" };
+  let vista = "pedidos";
+
+  function iniciarDueño() {
+    const admin = S.perfil.rol === "admin";
+    $("#views").hidden = false;
+    $$('[data-view="resumen"], [data-view="historial"], [data-view="usuarios"]').forEach((b) => (b.hidden = !admin));
+    $('[data-view="menu"]').hidden = !S.perfil.edita_menu;
+    if (admin) { $("#pausa-web").hidden = false; leerPausa(); }
+    $("#r-dia").value = hoyCR(); $("#h-desde").value = hoyCR(); $("#h-hasta").value = hoyCR();
+  }
+  $("#views").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-view]"); if (!b) return;
+    vista = b.dataset.view;
+    $$("#views [data-view]").forEach((x) => x.toggleAttribute("aria-current", x === b));
+    ["pedidos", "resumen", "historial", "menu", "usuarios"].forEach((v) => ($("#v-" + v).hidden = v !== vista));
+    if (vista === "resumen") verResumen();
+    if (vista === "historial") verHistorial();
+    if (vista === "menu") verMenu();
+    if (vista === "usuarios") verUsuarios();
+  });
+
+  // Pausar pedidos web
+  let webAbierto = true;
+  async function leerPausa() {
+    const { data } = await sb.from("ajustes").select("pedidos_web").eq("id", 1).maybeSingle();
+    webAbierto = data ? data.pedidos_web : true; pintarPausa();
+  }
+  function pintarPausa() {
+    const b = $("#pausa-web");
+    b.textContent = webAbierto ? "🟢 Pedidos web abiertos" : "⏸️ Pedidos web pausados";
+    b.classList.toggle("pausado", !webAbierto);
+    b.title = webAbierto ? "Tocá para pausar los pedidos por la página" : "Tocá para volver a recibir pedidos por la página";
+  }
+  $("#pausa-web").addEventListener("click", async () => {
+    const { error } = await sb.rpc("pausar_pedidos_web", { p_abierto: !webAbierto });
+    if (error) return toast("No se pudo cambiar. Intentá de nuevo.");
+    webAbierto = !webAbierto; pintarPausa();
+    toast(webAbierto ? "La página vuelve a recibir pedidos" : "Pedidos web pausados: la página avisa al cliente");
+  });
+
+  // Resumen del día
+  async function verResumen() {
+    const body = $("#r-body"); body.innerHTML = `<p class="muted">Cargando…</p>`;
+    const { data: r, error } = await sb.rpc("resumen_dia", { p_dia: $("#r-dia").value || null });
+    if (error) { body.innerHTML = `<p class="error">No se pudo cargar el resumen. ${esc(error.message)}</p>`; return; }
+    const metodos = Object.entries(r.por_metodo || {});
+    const maxM = Math.max(1, ...metodos.map(([, v]) => v));
+    const origen = r.por_origen || {};
+    body.innerHTML = `
+      <div class="kpis">
+        <div class="kpi big"><span>Vendido</span><b>${crc(r.ventas)}</b><small>pedidos entregados</small></div>
+        <div class="kpi"><span>Entregados</span><b>${r.entregados}</b><small>ticket promedio ${crc(r.ticket_promedio)}</small></div>
+        <div class="kpi"><span>Abiertos</span><b>${r.abiertos}</b><small>todavía en el tablero</small></div>
+        <div class="kpi"><span>No confirmados</span><b>${r.no_confirmados}</b><small>pedidos web sin mensaje</small></div>
+      </div>
+      <div class="r-grid">
+        <section class="r-box"><h3>Por método de pago</h3>
+          ${metodos.length ? metodos.sort((a, b) => b[1] - a[1]).map(([m, v]) => `
+            <div class="bar-row"><span>${PAGO_TXT[m] || esc(m)}</span><div class="mbar"><i style="width:${(v / maxM) * 100}%"></i></div><b>${crc(v)}</b></div>`).join("") : `<p class="muted">Sin ventas este día.</p>`}
+        </section>
+        <section class="r-box"><h3>Por tipo de pedido</h3>
+          <div class="chips3">
+            <div><span>🌐 Web</span><b>${origen.web || 0}</b></div>
+            <div><span>🍽️ Comer aquí</span><b>${origen.local || 0}</b></div>
+            <div><span>🛍️ Para llevar</span><b>${origen.llevar || 0}</b></div>
+          </div>
+        </section>
+        <section class="r-box wide"><h3>Lo más vendido</h3>
+          ${(r.top || []).length ? `<ol class="top">${r.top.map((t) => `<li><span>${esc(t.nombre)}</span><b>${t.cant}</b><em>${crc(t.monto)}</em></li>`).join("")}</ol>` : `<p class="muted">Todavía no hay productos entregados.</p>`}
+        </section>
+      </div>`;
+  }
+  $("#r-ref").addEventListener("click", verResumen);
+  $("#r-dia").addEventListener("change", verResumen);
+
+  // Historial
+  let tHist;
+  async function verHistorial() {
+    const desde = new Date(($("#h-desde").value || hoyCR()) + "T00:00:00-06:00").toISOString();
+    const hasta = new Date(new Date(($("#h-hasta").value || hoyCR()) + "T00:00:00-06:00").getTime() + 864e5).toISOString();
+    let q = sb.from("pedidos")
+      .select("numero, creado, origen, estado, cliente, telefono, metodo_pago, total, pedido_items(nombre, variante, cantidad)")
+      .gte("creado", desde).lt("creado", hasta).order("creado", { ascending: false }).limit(300);
+    const est = $("#h-estado").value;
+    if (est === "abiertos") q = q.in("estado", ["por_confirmar", "nuevo", "preparando", "listo"]);
+    else if (est) q = q.eq("estado", est);
+    const { data, error } = await q;
+    if (error) { $("#h-rows").innerHTML = `<tr><td colspan="8" class="error">No se pudo cargar el historial.</td></tr>`; return; }
+    const t = $("#h-q").value.trim().toLowerCase().replace(/\s/g, "");
+    const filas = data.filter((p) => !t || String(p.numero).includes(t) || (p.cliente || "").toLowerCase().replace(/\s/g, "").includes(t) || (p.telefono || "").includes(t));
+    const hora = (iso) => new Date(iso).toLocaleString("es-CR", { timeZone: "America/Costa_Rica", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    $("#h-rows").innerHTML = filas.map((p) => `<tr>
+      <td class="num">#${p.numero}</td><td>${hora(p.creado)}</td><td>${(ORIGEN[p.origen] || ORIGEN.web).t}</td>
+      <td>${esc(p.cliente || "—")}${p.telefono ? `<br><small>${esc(p.telefono)}</small>` : ""}</td>
+      <td><small>${(p.pedido_items || []).map((i) => `${i.cantidad}× ${esc(i.nombre)}${i.variante ? " " + esc(i.variante) : ""}`).join(", ")}</small></td>
+      <td><span class="st st-${p.estado}">${ESTADO_TXT[p.estado] || p.estado}</span></td>
+      <td>${p.metodo_pago ? PAGO_TXT[p.metodo_pago] : "—"}</td><td class="r num">${crc(p.total)}</td></tr>`).join("")
+      || `<tr><td colspan="8" class="muted">No hay pedidos con esos filtros.</td></tr>`;
+    const entregados = filas.filter((p) => p.estado === "entregado");
+    $("#h-info").textContent = `${filas.length} pedidos · entregados: ${entregados.length} · total entregado ${crc(entregados.reduce((a, p) => a + p.total, 0))}${data.length === 300 ? " · se muestran los 300 más recientes" : ""}`;
+  }
+  ["#h-desde", "#h-hasta", "#h-estado"].forEach((s) => $(s).addEventListener("change", verHistorial));
+  $("#h-q").addEventListener("input", () => { clearTimeout(tHist); tHist = setTimeout(verHistorial, 250); });
+
+  // Menú (solo cuentas con edita_menu)
+  let MENU_ED = [];
+  async function verMenu() {
+    const { data, error } = await sb.from("menu").select("id, categoria, nombre, variante, precio, disponible, orden").order("orden");
+    if (error) { $("#m-body").innerHTML = `<p class="error">No se pudo cargar el menú.</p>`; return; }
+    MENU_ED = data; pintarMenuEd();
+  }
+  function pintarMenuEd() {
+    const q = $("#m-q").value.trim().toLowerCase();
+    const grupos = {};
+    MENU_ED.filter((m) => !q || `${m.nombre} ${m.variante} ${m.categoria}`.toLowerCase().includes(q))
+      .forEach((m) => (grupos[m.categoria] ||= []).push(m));
+    $("#m-body").innerHTML = Object.entries(grupos).map(([c, items]) => `
+      <section class="m-cat"><h3>${esc(c)}</h3>
+        ${items.map((m) => `<div class="m-row${m.disponible ? "" : " off"}" data-mid="${esc(m.id)}">
+          <span class="m-name">${esc(m.nombre)}${m.variante ? ` <small>${esc(m.variante)}</small>` : ""}</span>
+          <label class="m-price">₡<input type="number" min="0" step="10" inputmode="numeric" value="${m.precio}" aria-label="Precio de ${esc(m.nombre)} ${esc(m.variante)}"></label>
+          <label class="m-av"><input type="checkbox" ${m.disponible ? "checked" : ""}> Disponible</label>
+          <button class="btn btn-ghost m-save" type="button" hidden>Guardar</button>
+        </div>`).join("")}
+      </section>`).join("") || `<p class="muted">Nada coincide.</p>`;
+  }
+  $("#m-q").addEventListener("input", pintarMenuEd);
+  $("#m-body").addEventListener("input", (e) => { const row = e.target.closest(".m-row"); if (row) row.querySelector(".m-save").hidden = false; });
+  $("#m-body").addEventListener("click", async (e) => {
+    const b = e.target.closest(".m-save"); if (!b) return;
+    const row = b.closest(".m-row"); const id = row.dataset.mid;
+    const precio = Math.round(+row.querySelector('input[type="number"]').value);
+    const disp = row.querySelector('input[type="checkbox"]').checked;
+    b.disabled = true;
+    const { error } = await sb.rpc("actualizar_menu", { p_id: id, p_precio: precio, p_disponible: disp });
+    b.disabled = false;
+    if (error) return toast(error.message || "No se pudo guardar.");
+    const m = MENU_ED.find((x) => x.id === id); if (m) { m.precio = precio; m.disponible = disp; }
+    b.hidden = true; row.classList.toggle("off", !disp); toast("Menú actualizado"); cargarMenu();
+  });
+
+  // Usuarios (Edge Function "usuarios")
+  async function fn(body) {
+    const { data, error } = await sb.functions.invoke("usuarios", { body });
+    if (error) {
+      let msg = "No se pudo conectar con el servicio de usuarios.";
+      try { msg = (await error.context.json()).error || msg; } catch {}
+      return { error: msg };
+    }
+    return data;
+  }
+  async function verUsuarios() {
+    $("#u-list").innerHTML = `<p class="muted">Cargando…</p>`;
+    const r = await fn({ accion: "listar" });
+    if (r.error) { $("#u-list").innerHTML = `<p class="error">${esc(r.error)}</p>`; return; }
+    $("#u-list").innerHTML = `<div class="u-rows">${r.usuarios.map((u) => `
+      <div class="u-row" data-uid="${u.user_id}">
+        <div class="u-who"><b>${esc(u.nombre)}</b><small>${esc(u.email)}</small></div>
+        ${u.user_id === r.yo ? `<span class="u-me">Tu cuenta · ${u.rol === "admin" ? "Administrador" : "Cocina"}</span>` : `
+        <select class="u-rol" aria-label="Rol de ${esc(u.nombre)}"><option value="cocina" ${u.rol === "cocina" ? "selected" : ""}>Cocina</option><option value="admin" ${u.rol === "admin" ? "selected" : ""}>Administrador</option></select>
+        <button class="btn btn-ghost" type="button" data-u="clave">Cambiar contraseña</button>
+        <button class="btn btn-ghost danger" type="button" data-u="quitar">Quitar acceso</button>`}
+      </div>`).join("")}</div>`;
+  }
+  $("#u-list").addEventListener("change", async (e) => {
+    const sel = e.target.closest(".u-rol"); if (!sel) return;
+    const r = await fn({ accion: "rol", user_id: sel.closest(".u-row").dataset.uid, rol: sel.value });
+    toast(r.error || "Rol actualizado");
+  });
+  $("#u-list").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-u]"); if (!b) return;
+    const row = b.closest(".u-row"); const uid = row.dataset.uid;
+    if (b.dataset.u === "clave") {
+      if (row.querySelector(".u-inline")) return;
+      row.insertAdjacentHTML("beforeend", `<form class="u-inline"><input type="text" minlength="8" placeholder="Contraseña nueva (mín. 8)" aria-label="Contraseña nueva"><button class="btn btn-fire">Guardar</button></form>`);
+      row.querySelector(".u-inline").addEventListener("submit", async (ev) => {
+        ev.preventDefault(); const pw = ev.target.querySelector("input").value;
+        const r = await fn({ accion: "clave", user_id: uid, password: pw });
+        toast(r.error || "Contraseña cambiada"); if (!r.error) ev.target.remove();
+      });
+      row.querySelector(".u-inline input").focus();
+    }
+    if (b.dataset.u === "quitar") {
+      if (!b.dataset.seguro) { b.dataset.seguro = "1"; b.textContent = "¿Seguro? Tocá otra vez"; setTimeout(() => { delete b.dataset.seguro; b.textContent = "Quitar acceso"; }, 4000); return; }
+      const r = await fn({ accion: "quitar", user_id: uid });
+      toast(r.error || "Cuenta eliminada"); if (!r.error) verUsuarios();
+    }
+  });
+  $("#u-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#u-error"); err.hidden = true;
+    const r = await fn({ accion: "crear", nombre: $("#u-nombre").value, email: $("#u-email").value, password: $("#u-pass").value, rol: $("#u-rol").value });
+    if (r.error) { err.textContent = r.error; err.hidden = false; return; }
+    e.target.reset(); toast("Cuenta creada. Ya puede iniciar sesión."); verUsuarios();
+  });
 
   /* ---------- Instalable ---------- */
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
