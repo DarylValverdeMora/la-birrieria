@@ -4,6 +4,13 @@
   Precios tomados del menú impreso (noviembre 2026).
 */
 window.LB = {
+  // Supabase: guarda cada pedido con su número antes de abrir WhatsApp.
+  // La publishable key es pública por diseño; la seguridad está en las reglas de la base.
+  supabase: {
+    url: "https://tolixjvpurwjnanmfxge.supabase.co",
+    key: "sb_publishable_VkQesTffEvYoJMV42RAK6g_DorUIi3G",
+  },
+
   negocio: {
     nombre: "La Birrieria",
     slogan: "Lo mejor de la birria",

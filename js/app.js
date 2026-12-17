@@ -1,5 +1,5 @@
 (() => {
-  const { negocio: N, favoritos, menu } = window.LB;
+  const { negocio: N, favoritos, menu, supabase: SB } = window.LB;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const crc = (n) => "₡" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -140,9 +140,9 @@
   const total = () => lines().reduce((s, [, l]) => s + l.precio * l.qty, 0);
   const count = () => lines().reduce((s, [, l]) => s + l.qty, 0);
 
-  function message() {
+  function message(numero) {
     const expres = $("#e-expres").checked;
-    const out = [`Hola ${N.nombre}, quiero hacer este pedido:`, ""];
+    const out = [`Hola ${N.nombre}, quiero hacer este pedido${numero ? ` (pedido #${numero})` : ""}:`, ""];
     lines().forEach(([, l]) => {
       const name = l.variante ? `${l.nombre} (${l.variante.replace(" ×", " unidades")})` : l.nombre;
       out.push(`• ${l.qty} × ${name} — ${crc(l.precio * l.qty)}`);
@@ -188,6 +188,51 @@
     l.qty += Number(b.dataset.q);
     if (l.qty <= 0) delete cart[b.dataset.k];
     save(); render();
+  });
+
+  /* ---------- Enviar: guardar en la base y abrir WhatsApp ---------- */
+  async function guardarPedido() {
+    if (!SB || !SB.url || !SB.key) return null;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const expres = $("#e-expres").checked;
+      const res = await fetch(`${SB.url}/rest/v1/rpc/crear_pedido_web`, {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", apikey: SB.key },
+        body: JSON.stringify({
+          p_items: lines().map(([, l]) => ({ id: l.variante ? `${l.id}|${l.variante}` : l.id, cantidad: l.qty })),
+          p_cliente: $("#f-nombre").value.trim(),
+          p_entrega: expres ? "expres" : "recojo",
+          p_direccion: expres ? $("#f-dir").value.trim() : "",
+          p_nota: $("#f-nota").value.trim(),
+        }),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return (Array.isArray(data) ? data[0] : data)?.numero ?? null;
+    } catch { return null; } finally { clearTimeout(t); }
+  }
+
+  let enviando = false;
+  $("#send").addEventListener("click", async (e) => {
+    e.preventDefault();
+    if (!count() || enviando) return;
+    enviando = true;
+    const send = $("#send"); const txt = send.textContent;
+    send.textContent = "Registrando pedido…"; send.setAttribute("aria-busy", "true");
+    // La ventana se abre dentro del clic para que el navegador no la bloquee.
+    let w = null; try { w = window.open("", "_blank"); } catch {}
+    const numero = await guardarPedido();
+    const url = waLink(message(numero));
+    if (w && !w.closed) { try { w.opener = null; w.location.href = url; } catch { location.href = url; } }
+    else location.href = url;
+    send.textContent = txt; send.removeAttribute("aria-busy"); enviando = false;
+    if (numero) {
+      cart = {}; save(); render(); drawer.close();
+      toast(`Pedido #${numero} registrado`);
+    }
   });
 
   const form = $("#order-form");

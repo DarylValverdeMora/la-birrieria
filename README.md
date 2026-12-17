@@ -15,3 +15,9 @@ Buscá `[PLACEHOLDER]` para ver lo que falta confirmar con el dueño.
 
 ## Publicar
 Subilo a su repo de GitHub e importalo en Vercel (framework: Other, sin build command).
+
+## Base de datos (Supabase)
+`supabase/schema.sql` crea el menú, los pedidos y el personal, con sus reglas de seguridad.
+Pegalo completo en Supabase → SQL Editor → Run. Se puede volver a correr: actualiza menú y funciones sin borrar pedidos.
+Si cambiás precios en `js/data.js`, regenerá el bloque del menú y corré el script otra vez.
+La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el servidor) y después abre WhatsApp con el número.

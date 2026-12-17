@@ -1,0 +1,253 @@
+-- =====================================================================
+-- La Birrieria · base de datos (etapa 1)
+-- Pegar completo en Supabase → SQL Editor → New query → Run.
+-- Se puede volver a correr sin perder pedidos: actualiza el menú y las funciones.
+-- =====================================================================
+
+-- ---------- Menú ----------
+-- Lo mantiene limboh. id = item_id, o item_id|variante para los tamaños.
+create table if not exists public.menu (
+  id          text primary key,
+  item_id     text not null,
+  variante    text not null default '',
+  categoria   text not null,
+  nombre      text not null,
+  precio      integer not null check (precio >= 0),
+  disponible  boolean not null default true,
+  orden       integer not null default 0
+);
+
+-- ---------- Personal (cocina y dueño) ----------
+create table if not exists public.perfiles (
+  user_id  uuid primary key references auth.users on delete cascade,
+  nombre   text not null default '',
+  rol      text not null check (rol in ('admin', 'cocina')),
+  creado   timestamptz not null default now()
+);
+
+-- ---------- Pedidos ----------
+create table if not exists public.pedidos (
+  id           uuid primary key default gen_random_uuid(),
+  numero       bigint generated always as identity (start with 100) unique,
+  creado       timestamptz not null default now(),
+  actualizado  timestamptz not null default now(),
+  origen       text not null check (origen in ('web', 'local', 'llevar')),  -- local = comer en el local
+  estado       text not null default 'nuevo'
+               check (estado in ('por_confirmar', 'nuevo', 'preparando', 'listo', 'entregado', 'no_confirmado', 'cancelado')),
+  entrega      text check (entrega in ('recojo', 'expres')),
+  cliente      text not null default '',          -- en el local se identifica al cliente por su nombre
+  direccion    text not null default '',
+  nota         text not null default '',
+  subtotal     integer not null default 0,
+  ajuste       integer not null default 0,          -- envío o cambios al confirmar por WhatsApp
+  total        integer generated always as (subtotal + ajuste) stored,
+  metodo_pago  text check (metodo_pago in ('efectivo', 'sinpe', 'tarjeta')),
+  pagado       boolean not null default false,
+  creado_por   uuid references auth.users,
+  origen_hash  text                                  -- huella anónima para limitar spam
+);
+create index if not exists pedidos_creado_idx on public.pedidos (creado desc);
+create index if not exists pedidos_estado_idx on public.pedidos (estado);
+
+create table if not exists public.pedido_items (
+  id         bigint generated always as identity primary key,
+  pedido_id  uuid not null references public.pedidos on delete cascade,
+  menu_id    text not null references public.menu,
+  nombre     text not null,
+  variante   text not null default '',
+  precio     integer not null,
+  cantidad   integer not null check (cantidad between 1 and 50),
+  nota       text not null default '',
+  creado     timestamptz not null default now()
+);
+create index if not exists pedido_items_pedido_idx on public.pedido_items (pedido_id);
+
+-- ---------- Ayudantes ----------
+create or replace function public.es_personal() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from perfiles where user_id = auth.uid());
+$$;
+
+create or replace function public.es_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from perfiles where user_id = auth.uid() and rol = 'admin');
+$$;
+
+create or replace function public.tocar_actualizado() returns trigger
+language plpgsql as $$ begin new.actualizado := now(); return new; end $$;
+drop trigger if exists pedidos_actualizado on public.pedidos;
+create trigger pedidos_actualizado before update on public.pedidos
+  for each row execute function public.tocar_actualizado();
+
+-- ---------- Seguridad (RLS) ----------
+alter table public.menu         enable row level security;
+alter table public.perfiles     enable row level security;
+alter table public.pedidos      enable row level security;
+alter table public.pedido_items enable row level security;
+
+drop policy if exists "menu visible para todos" on public.menu;
+create policy "menu visible para todos" on public.menu for select using (true);
+
+drop policy if exists "perfil propio o admin" on public.perfiles;
+create policy "perfil propio o admin" on public.perfiles for select
+  using (user_id = auth.uid() or public.es_admin());
+
+drop policy if exists "personal lee pedidos" on public.pedidos;
+create policy "personal lee pedidos" on public.pedidos for select using (public.es_personal());
+drop policy if exists "personal actualiza pedidos" on public.pedidos;
+create policy "personal actualiza pedidos" on public.pedidos for update
+  using (public.es_personal()) with check (public.es_personal());
+
+drop policy if exists "personal lee items" on public.pedido_items;
+create policy "personal lee items" on public.pedido_items for select using (public.es_personal());
+
+-- Desde la página nadie escribe directo en las tablas: solo por la función de abajo.
+revoke insert, update, delete on public.menu, public.pedidos, public.pedido_items, public.perfiles from anon;
+revoke insert, delete on public.pedidos, public.pedido_items from authenticated;
+
+-- ---------- Crear pedido desde la página ----------
+-- Recalcula los precios con el menú de la base (el navegador no decide el total),
+-- valida los datos y limita a 5 pedidos cada 10 minutos por conexión.
+create or replace function public.crear_pedido_web(
+  p_items     jsonb,
+  p_cliente   text default '',
+  p_entrega   text default 'recojo',
+  p_direccion text default '',
+  p_nota      text default ''
+) returns table (numero bigint, subtotal integer)
+language plpgsql security definer set search_path = public as $$
+declare
+  v_pedido   uuid;
+  v_numero   bigint;
+  v_subtotal integer := 0;
+  v_item     jsonb;
+  v_menu     menu%rowtype;
+  v_cant     integer;
+  v_hash     text;
+  v_headers  json;
+begin
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 40 then
+    raise exception 'El pedido no tiene productos válidos.';
+  end if;
+  if p_entrega not in ('recojo', 'expres') then
+    raise exception 'Forma de entrega no válida.';
+  end if;
+
+  v_headers := nullif(current_setting('request.headers', true), '')::json;
+  v_hash := md5(coalesce(split_part(v_headers ->> 'x-forwarded-for', ',', 1), 'sin-ip') || 'la-birrieria');
+  if (select count(*) from pedidos
+      where origen_hash = v_hash and creado > now() - interval '10 minutes') >= 5 then
+    raise exception 'Demasiados pedidos seguidos. Escribinos por WhatsApp.';
+  end if;
+
+  insert into pedidos (origen, estado, entrega, cliente, direccion, nota, origen_hash)
+  values ('web', 'por_confirmar', p_entrega,
+          left(trim(coalesce(p_cliente, '')), 60),
+          case when p_entrega = 'expres' then left(trim(coalesce(p_direccion, '')), 240) else '' end,
+          left(trim(coalesce(p_nota, '')), 240),
+          v_hash)
+  returning id, pedidos.numero into v_pedido, v_numero;
+
+  for v_item in select * from jsonb_array_elements(p_items) loop
+    select * into v_menu from menu where id = v_item ->> 'id' and disponible;
+    if not found then
+      raise exception 'Un producto ya no está disponible: %', v_item ->> 'id';
+    end if;
+    v_cant := (v_item ->> 'cantidad')::integer;
+    if v_cant is null or v_cant not between 1 and 50 then
+      raise exception 'Cantidad no válida.';
+    end if;
+    insert into pedido_items (pedido_id, menu_id, nombre, variante, precio, cantidad)
+    values (v_pedido, v_menu.id, v_menu.nombre, v_menu.variante, v_menu.precio, v_cant);
+    v_subtotal := v_subtotal + v_menu.precio * v_cant;
+  end loop;
+
+  update pedidos set subtotal = v_subtotal where id = v_pedido;
+  return query select v_numero, v_subtotal;
+end $$;
+
+revoke all on function public.crear_pedido_web(jsonb, text, text, text, text) from public;
+grant execute on function public.crear_pedido_web(jsonb, text, text, text, text) to anon, authenticated;
+
+-- ---------- Tiempo real para el panel ----------
+do $$ begin
+  alter publication supabase_realtime add table public.pedidos;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.pedido_items;
+exception when duplicate_object then null; end $$;
+
+-- ---------- Menú (precios del menú impreso) ----------
+insert into public.menu (id, item_id, variante, categoria, nombre, precio, orden) values
+  ('birriatacos|3 ×', 'birriatacos', '3 ×', 'Birriatacos', 'Birriatacos', 2900, 10),
+  ('birriatacos|4 ×', 'birriatacos', '4 ×', 'Birriatacos', 'Birriatacos', 3700, 20),
+  ('birriatacos|6 ×', 'birriatacos', '6 ×', 'Birriatacos', 'Birriatacos', 5500, 30),
+  ('birriatacos|8 ×', 'birriatacos', '8 ×', 'Birriatacos', 'Birriatacos', 7000, 40),
+  ('birriatacos|10 ×', 'birriatacos', '10 ×', 'Birriatacos', 'Birriatacos', 8500, 50),
+  ('birriatacos|12 ×', 'birriatacos', '12 ×', 'Birriatacos', 'Birriatacos', 9900, 60),
+  ('papas-tacos', 'papas-tacos', '', 'Birriatacos', 'Adicionar papas', 990, 70),
+  ('quesabirrias|4 ×', 'quesabirrias', '4 ×', 'Quesabirrias o Quesacrispys', 'Quesabirrias / Quesacrispys', 2800, 80),
+  ('quesabirrias|6 ×', 'quesabirrias', '6 ×', 'Quesabirrias o Quesacrispys', 'Quesabirrias / Quesacrispys', 3800, 90),
+  ('quesabirrias|8 ×', 'quesabirrias', '8 ×', 'Quesabirrias o Quesacrispys', 'Quesabirrias / Quesacrispys', 4800, 100),
+  ('quesabirrias|10 ×', 'quesabirrias', '10 ×', 'Quesabirrias o Quesacrispys', 'Quesabirrias / Quesacrispys', 5800, 110),
+  ('papas-quesas', 'papas-quesas', '', 'Quesabirrias o Quesacrispys', 'Adicionar papas', 990, 120),
+  ('birriaramen', 'birriaramen', '', 'Antojos con birria', 'Birriaramen', 3500, 130),
+  ('platanos-goat', 'platanos-goat', '', 'Antojos con birria', 'Plátanos GOAT', 3500, 140),
+  ('birriaempanada', 'birriaempanada', '', 'Antojos con birria', 'Birriaempanada', 3500, 150),
+  ('birriarice', 'birriarice', '', 'Antojos con birria', 'Birriarice', 3500, 160),
+  ('birriapatacones', 'birriapatacones', '', 'Antojos con birria', 'Birriapatacones', 4200, 170),
+  ('quesasteak', 'quesasteak', '', 'Burritos y wraps', 'Quesasteak', 4500, 180),
+  ('burribirria', 'burribirria', '', 'Burritos y wraps', 'Burribirria', 5000, 190),
+  ('burritico', 'burritico', '', 'Burritos y wraps', 'Burritico', 5000, 200),
+  ('burricrispy', 'burricrispy', '', 'Burritos y wraps', 'Burricrispy', 5500, 210),
+  ('burripizza', 'burripizza', '', 'Burritos y wraps', 'Burripizza', 5500, 220),
+  ('chimichanga', 'chimichanga', '', 'Burritos y wraps', 'Chimichanga', 5900, 230),
+  ('supreme-wrap', 'supreme-wrap', '', 'Burritos y wraps', 'Supreme Wrap', 5900, 240),
+  ('birriadogs', 'birriadogs', '', 'Sándwich y hamburguesas', 'Birriadogs', 3990, 250),
+  ('cheese-burger', 'cheese-burger', '', 'Sándwich y hamburguesas', 'Cheese Burger', 3990, 260),
+  ('torta-chivo', 'torta-chivo', '', 'Sándwich y hamburguesas', 'Torta Chivo', 4700, 270),
+  ('beast-burger', 'beast-burger', '', 'Sándwich y hamburguesas', 'Beast Burger', 5500, 280),
+  ('crispy-burger', 'crispy-burger', '', 'Sándwich y hamburguesas', 'Crispy Burger', 5500, 290),
+  ('torta-milanesa', 'torta-milanesa', '', 'Sándwich y hamburguesas', 'Torta Milanesa', 5500, 300),
+  ('cheese-steak', 'cheese-steak', '', 'Sándwich y hamburguesas', 'Cheese Steak Sandwich', 5500, 310),
+  ('mini-burgers', 'mini-burgers', '', 'Sándwich y hamburguesas', '4 Mini Burgers', 5990, 320),
+  ('orden-papas', 'orden-papas', '', 'Papas y nachos', 'Orden de papas', 2000, 330),
+  ('birrialdosas', 'birrialdosas', '', 'Papas y nachos', 'Birrialdosas', 2900, 340),
+  ('nuggets-papas', 'nuggets-papas', '', 'Papas y nachos', 'Nuggets con papas', 3990, 350),
+  ('birriafries', 'birriafries', '', 'Papas y nachos', 'Birriafries', 3990, 360),
+  ('salchibirria', 'salchibirria', '', 'Papas y nachos', 'Salchibirria o Salchicrispy', 3990, 370),
+  ('papas-rancheras', 'papas-rancheras', '', 'Papas y nachos', 'Papas rancheras', 4500, 380),
+  ('birriafries-grandes', 'birriafries-grandes', '', 'Papas y nachos', 'Birriafries grandes', 4990, 390),
+  ('papas-goat', 'papas-goat', '', 'Papas y nachos', 'Papas GOAT', 6500, 400),
+  ('chicken-pizza-fries', 'chicken-pizza-fries', '', 'Papas y nachos', 'Chicken Pizza Fries', 6500, 410),
+  ('big-papa-nachos', 'big-papa-nachos', '', 'Papas y nachos', 'Big Papa Nachos', 6500, 420),
+  ('combo-personal', 'combo-personal', '', 'Combos personales', 'Combo de personal', 5500, 430),
+  ('birriatacos-junior', 'birriatacos-junior', '', 'Combos personales', 'Birriatacos Junior', 3500, 440),
+  ('quesas-junior', 'quesas-junior', '', 'Combos personales', 'Quesas Junior', 3500, 450),
+  ('taquiza', 'taquiza', '', 'Combos para compartir', 'Taquiza', 11000, 460),
+  ('combo-quesas', 'combo-quesas', '', 'Combos para compartir', 'Combo Quesas', 11000, 470),
+  ('mini-birriadog', 'mini-birriadog', '', 'Mini menú', '1 Birriadog', 2600, 480),
+  ('nuggets-peq', 'nuggets-peq', '', 'Mini menú', 'Nuggets pequeños', 3000, 490),
+  ('mini-torta-chivo', 'mini-torta-chivo', '', 'Mini menú', 'Mini Torta Chivo', 3500, 500),
+  ('mini-torta-milanesa', 'mini-torta-milanesa', '', 'Mini menú', 'Mini Torta Milanesa', 3700, 510),
+  ('dos-mini-burgers', 'dos-mini-burgers', '', 'Mini menú', 'Orden de 2 Mini Burgers', 3800, 520),
+  ('nachito-dulces', 'nachito-dulces', '', 'Postres', 'Nachito dulces', 2500, 530),
+  ('sweet-quesadillas', 'sweet-quesadillas', '', 'Postres', 'Sweet quesadillas', 2500, 540),
+  ('consome', 'consome', '', 'Salsas de la casa', 'Consomé de birria', 400, 550),
+  ('mayo-jalapeno', 'mayo-jalapeno', '', 'Salsas de la casa', 'Mayo jalapeño', 400, 560),
+  ('mostaza-miel', 'mostaza-miel', '', 'Salsas de la casa', 'Mostaza miel', 400, 570),
+  ('mayo-chipotle', 'mayo-chipotle', '', 'Salsas de la casa', 'Mayo chipotle', 400, 580),
+  ('mayo-sriracha', 'mayo-sriracha', '', 'Salsas de la casa', 'Mayo sriracha', 400, 590),
+  ('spicy-ketchup', 'spicy-ketchup', '', 'Salsas de la casa', 'Spicy ketchup', 400, 600),
+  ('bbq', 'bbq', '', 'Salsas de la casa', 'BBQ', 400, 610),
+  ('guacamole', 'guacamole', '', 'Adicionales', 'Guacamole', 500, 620),
+  ('pico-gallo', 'pico-gallo', '', 'Adicionales', 'Pico de gallo', 500, 630),
+  ('ensalada-repollo', 'ensalada-repollo', '', 'Adicionales', 'Ensalada de repollo', 500, 640),
+  ('salsa-queso', 'salsa-queso', '', 'Adicionales', 'Salsa de queso', 500, 650),
+  ('frijoles', 'frijoles', '', 'Adicionales', 'Frijoles molidos', 500, 660),
+  ('refresco|250 ml', 'refresco', '250 ml', 'Refrescos', 'Refresco', 400, 670),
+  ('refresco|355 ml', 'refresco', '355 ml', 'Refrescos', 'Refresco', 700, 680),
+  ('refresco|600 ml', 'refresco', '600 ml', 'Refrescos', 'Refresco', 1000, 690),
+  ('refresco|1,5 L', 'refresco', '1,5 L', 'Refrescos', 'Refresco', 1600, 700),
+  ('refresco|2,5 L', 'refresco', '2,5 L', 'Refrescos', 'Refresco', 1800, 710)
+on conflict (id) do update set item_id = excluded.item_id, variante = excluded.variante, categoria = excluded.categoria, nombre = excluded.nombre, precio = excluded.precio, orden = excluded.orden;
