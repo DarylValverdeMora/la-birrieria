@@ -72,14 +72,14 @@
     </article>`;
     }).join("");
 
-    $("#cats").innerHTML = menu.map((c) => `<button class="cat" type="button" data-cat="${c.id}">${esc(c.titulo)}</button>`).join("");
-    $("#board").innerHTML = menu.map((c) => `
-    <section class="block" id="${c.id}" aria-labelledby="${c.id}-t">
+    $("#cats").innerHTML = menu.map((c) => `<button class="cat" type="button" role="tab" data-cat="${c.id}" aria-controls="${c.id}">${esc(c.titulo)}</button>`).join("");
+    $("#board").innerHTML = menu.map((c, i) => `
+    <section class="block" id="${c.id}" role="tabpanel" aria-labelledby="${c.id}-t">
       <div class="block-head">${FLAME}<h3 id="${c.id}-t">${esc(c.titulo)}</h3></div>
       ${c.nota ? `<p class="block-note">${esc(c.nota)}</p>` : ""}
       <ul class="items">
         ${c.items.map((it) => it.variantes ? `
-          <li class="it">
+          <li class="it" data-txt="${esc((it.nombre + " " + c.titulo).toLowerCase())}">
             <div class="it-row"><span class="it-name">${esc(it.nombre)}</span></div>
             ${it.desc ? `<p class="it-desc">${esc(it.desc)}</p>` : ""}
             <div class="vars">
@@ -88,7 +88,7 @@
                 : `<button class="var" type="button" data-add="${it.id}" data-var="${esc(v)}" aria-label="Agregar ${esc(it.nombre)} ${esc(v)} por ${crc(p)}"><b>${esc(v)}</b><span>${crc(p)}</span></button>`).join("")}
             </div>
           </li>` : `
-          <li class="it${AGOTADO.has(it.id) ? " off" : ""}">
+          <li class="it${AGOTADO.has(it.id) ? " off" : ""}" data-txt="${esc((it.nombre + " " + c.titulo + " " + (it.desc || "")).toLowerCase())}">
             <div class="it-row">
               <span class="it-name">${esc(it.nombre)}</span><span class="dots"></span>
               <span class="it-price">${AGOTADO.has(it.id) ? "Agotado" : crc(it.precio)}</span>
@@ -97,8 +97,9 @@
             ${it.desc ? `<p class="it-desc">${esc(it.desc)}</p>` : ""}
           </li>`).join("")}
       </ul>
-    </section>`).join("");
-    observarBloques();
+      ${menu[i + 1] ? `<button class="next-cat" type="button" data-cat="${menu[i + 1].id}">Seguir con ${esc(menu[i + 1].titulo)} →</button>` : ""}
+    </section>`).join("") + `<p class="no-hay" id="no-hay" hidden>No encontramos eso en el menú. Probá con otra palabra.</p>`;
+    aplicarVista();
   }
 
   async function menuDesdeBase() {
@@ -137,26 +138,41 @@
     render();
   }
 
-  // Chips de categorías: saltan a la sección y marcan la visible.
-  $("#cats").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-cat]");
-    if (b) document.getElementById(b.dataset.cat).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  });
-  let io = null;
-  function observarBloques() {
-    if (!("IntersectionObserver" in window)) return;
-    io?.disconnect();
-    io = new IntersectionObserver((ents) => {
-      ents.forEach((en) => {
-        if (!en.isIntersecting) return;
-        $$(".cat").forEach((c) => c.setAttribute("aria-current", c.dataset.cat === en.target.id ? "true" : "false"));
-        const cur = $(`.cat[data-cat="${en.target.id}"]`);
-        const row = $("#cats");
-        if (cur) row.scrollTo({ left: cur.offsetLeft - row.clientWidth / 2 + cur.clientWidth / 2, behavior: "smooth" });
-      });
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    $$(".block").forEach((b) => io.observe(b));
+  // Menú por pestañas: se ve una categoría a la vez; la búsqueda mira todo el menú.
+  let CAT = menu[0].id;
+  const quitarTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function aplicarVista() {
+    const q = quitarTildes($("#menu-q").value.trim());
+    let hay = 0;
+    $$(".block").forEach((b) => {
+      if (!q) {
+        b.hidden = b.id !== CAT;
+        b.querySelectorAll(".it").forEach((li) => (li.hidden = false));
+        const nx = b.querySelector(".next-cat"); if (nx) nx.hidden = false;
+        return;
+      }
+      let n = 0;
+      b.querySelectorAll(".it").forEach((li) => { const ok = quitarTildes(li.dataset.txt || "").includes(q); li.hidden = !ok; n += ok; });
+      b.hidden = n === 0; hay += n;
+      const nx = b.querySelector(".next-cat"); if (nx) nx.hidden = true;
+    });
+    $("#no-hay").hidden = !q || hay > 0;
+    $$(".cat").forEach((c) => c.setAttribute("aria-selected", !q && c.dataset.cat === CAT ? "true" : "false"));
+    const cur = $(`.cat[data-cat="${CAT}"]`), row = $("#cats");
+    if (cur && !q) row.scrollTo({ left: cur.offsetLeft - row.clientWidth / 2 + cur.clientWidth / 2, behavior: "smooth" });
   }
+  function irACategoria(id) {
+    CAT = id; $("#menu-q").value = ""; aplicarVista();
+    // si el comienzo del menú quedó arriba de la pantalla, volver a él
+    const top = $("#board").getBoundingClientRect().top + scrollY - $(".cats").offsetHeight - $(".top").offsetHeight - 12;
+    if (scrollY > top) window.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (b) irACategoria(b.dataset.cat);
+  });
+  let tBuscar;
+  $("#menu-q").addEventListener("input", () => { clearTimeout(tBuscar); tBuscar = setTimeout(aplicarVista, 120); });
 
   /* ---------- Pedido ---------- */
   const KEY = "lb-pedido-v1";

@@ -206,7 +206,7 @@ p { margin: 0; }
 }
 .cat[aria-current="true"] { background: var(--tinta); color: var(--crema); }
 
-.board { columns: 1; column-gap: 48px; }
+.board { min-height: 460px; }
 .block { break-inside: avoid; margin-bottom: 36px; }
 .block-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
 .block-head h3 { font: 400 1.55rem/1.1 var(--f-display); color: var(--brasa); }
@@ -405,7 +405,8 @@ p { margin: 0; }
   .fav:first-child { grid-template-rows: 1fr auto; }
   .fav:nth-child(4) { grid-column: 2 / 4; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
   .fav:nth-child(4) .fav-img { aspect-ratio: auto; border-bottom: 0; border-right: 2.5px solid var(--tinta); }
-  .board { columns: 2; }
+  .board .items { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  .board .it:has(.vars) { grid-column: 1 / -1; }
   .visit { grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: stretch; }
   .drawer { margin: auto; max-width: 560px; border-radius: 22px; border: 3px solid var(--tinta); }
   .foot-in { grid-template-columns: auto 1fr; align-items: center; }
@@ -430,3 +431,19 @@ p { margin: 0; }
 .check input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--fuego); }
 .check a { color: var(--brasa); text-underline-offset: 3px; }
 .check.falta { border-color: var(--fuego); background: color-mix(in srgb, var(--fuego) 10%, transparent); }
+
+/* Menú por pestañas */
+.cats-search { padding-bottom: 12px; }
+.cats-search input {
+  width: 100%; min-height: 44px; border: 2px solid var(--tinta); border-radius: 999px; background: #fff;
+  padding: 0 18px; font: 500 1rem var(--f-body); color: var(--tinta);
+}
+.cats-search input:focus { outline: 3px solid var(--fuego); outline-offset: 1px; }
+.cat[aria-selected="true"] { background: var(--tinta); color: var(--crema); }
+.next-cat {
+  margin-top: 18px; width: 100%; min-height: 50px; border: 2.5px dashed var(--tinta); border-radius: 14px;
+  background: transparent; color: var(--tinta); font: 400 1.1rem var(--f-punch); letter-spacing: .02em; cursor: pointer;
+}
+.next-cat:hover { background: var(--crema); border-style: solid; }
+.no-hay { color: var(--suave); font-weight: 600; padding: 20px 0; }
+@media (min-width: 900px) { .next-cat { width: auto; padding: 0 26px; } }
