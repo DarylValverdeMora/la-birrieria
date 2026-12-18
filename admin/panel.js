@@ -28,7 +28,16 @@
 
   async function arrancar(session) {
     if (!session) { show("#login"); return; }
-    const { data: perfil } = await sb.from("perfiles").select("rol, nombre, edita_menu").eq("user_id", session.user.id).maybeSingle();
+    let { data: perfil, error } = await sb.from("perfiles").select("rol, nombre, edita_menu").eq("user_id", session.user.id).maybeSingle();
+    if (error) {
+      // Base sin actualizar (falta etapa4.sql): se entra igual, sin las herramientas nuevas.
+      ({ data: perfil, error } = await sb.from("perfiles").select("rol, nombre").eq("user_id", session.user.id).maybeSingle());
+    }
+    if (error) {
+      console.error("Perfil:", error);
+      $("#na-email").textContent = `No se pudo revisar el permiso de ${session.user.email}. Revisá la conexión y volvé a intentar.`;
+      show("#noaccess"); return;
+    }
     if (!perfil) { $("#na-email").textContent = `Sesión iniciada como ${session.user.email}`; show("#noaccess"); return; }
     S.perfil = perfil;
     $("#who").textContent = `${perfil.nombre || session.user.email} · ${perfil.rol === "admin" ? "Administrador" : "Cocina"}`;
