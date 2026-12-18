@@ -29,7 +29,7 @@
   async function arrancar(session) {
     if (!session) { show("#login"); return; }
     const { data: perfil } = await sb.from("perfiles").select("rol, nombre, edita_menu").eq("user_id", session.user.id).maybeSingle();
-    if (!perfil) { show("#noaccess"); return; }
+    if (!perfil) { $("#na-email").textContent = `Sesión iniciada como ${session.user.email}`; show("#noaccess"); return; }
     S.perfil = perfil;
     $("#who").textContent = `${perfil.nombre || session.user.email} · ${perfil.rol === "admin" ? "Administrador" : "Cocina"}`;
     show("#app");
