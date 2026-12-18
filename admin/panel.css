@@ -283,3 +283,8 @@ table.hist { width: 100%; border-collapse: collapse; min-width: 820px; }
   .m-name { grid-column: 1 / -1; }
   .views .pausa-btn { margin-left: 0; }
 }
+
+.aviso.espera { background: #FFF1C2; color: #7A4B00; }
+.tel { font-size: 1.15rem; }
+.tel span { font: 400 1.25rem var(--f-punch); letter-spacing: .03em; }
+.tel.sin span { font: 600 .95rem var(--f-body); color: var(--suave); }

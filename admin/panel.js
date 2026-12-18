@@ -148,8 +148,12 @@
       <div class="card-top"><span class="card-num">#${p.numero}</span><span class="chip">${o.t}</span><span class="age" data-t="${p.creado}"></span></div>
       <p class="card-who">${quien}</p>
       <ul class="items">${items || "<li><span>Sin productos</span></li>"}</ul>
-      ${p.estado === "por_confirmar" && minutos(p.creado) >= 10 ? `<p class="aviso">⚠️ Sin mensaje de WhatsApp todavía</p>` : ""}
-      ${p.telefono ? `<p class="tel">📞 <span>${esc(p.telefono.replace(/(\d{4})(\d{4})/, "$1 $2"))}</span><a class="wa" href="${waCliente(p)}" target="_blank" rel="noopener">Escribirle</a></p>` : ""}
+      ${p.estado === "por_confirmar" ? (minutos(p.creado) >= 10
+        ? `<p class="aviso">⚠️ Sin mensaje de WhatsApp todavía · se archiva sola a los 30 min</p>`
+        : `<p class="aviso espera">⏳ Esperando el mensaje de WhatsApp</p>`) : ""}
+      ${p.telefono
+        ? `<p class="tel">📞 <span>${esc(p.telefono.replace(/(\d{4})(\d{4})/, "$1 $2"))}</span><a class="wa" href="${waCliente(p)}" target="_blank" rel="noopener" aria-label="Escribirle por WhatsApp al ${esc(p.telefono)}">Escribirle</a></p>`
+        : p.origen === "web" ? `<p class="tel sin">📞 <span>Sin teléfono</span></p>` : ""}
       ${p.nota ? `<p class="note">📝 ${esc(p.nota)}</p>` : ""}
       <div class="card-total"><span>Total</span><strong>${crc(p.total)}</strong></div>
       <div class="card-actions">

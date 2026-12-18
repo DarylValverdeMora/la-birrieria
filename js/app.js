@@ -281,6 +281,11 @@
       toast("Escribí tu número de WhatsApp (8 dígitos)"); return;
     }
     $("#f-tel").removeAttribute("aria-invalid");
+    if (!$("#f-priv").checked) {
+      $("#f-priv").closest(".check").classList.add("falta"); $("#f-priv").focus();
+      toast("Marcá que aceptás el aviso de privacidad"); return;
+    }
+    $("#f-priv").closest(".check").classList.remove("falta");
     try { localStorage.setItem("lb-cliente", JSON.stringify({ n: $("#f-nombre").value.trim(), t: $("#f-tel").value.trim() })); } catch {}
     enviando = true;
     const send = $("#send"); const txt = send.textContent;
