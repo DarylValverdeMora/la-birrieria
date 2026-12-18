@@ -13,8 +13,7 @@
 
   const COLS = [
     { id: "por_confirmar", titulo: "Por confirmar", c: "#2563EB", vacio: "Ningún pedido web esperando confirmación." },
-    { id: "nuevo", titulo: "Nuevos", c: "#FF4A03", vacio: "Sin pedidos nuevos." },
-    { id: "preparando", titulo: "En preparación", c: "#E3A008", vacio: "Nada en la plancha." },
+    { id: "preparando", titulo: "En preparación", c: "#FF4A03", vacio: "Nada en la plancha." },
     { id: "listo", titulo: "Listos", c: "#1E9E4A", vacio: "Nada esperando entrega." },
   ];
   const ORIGEN = {
@@ -22,11 +21,13 @@
     local: { t: "🍽️ Comer aquí", c: "#7C3AED" },
     llevar: { t: "🛍️ Para llevar", c: "#0D9488" },
   };
-  const SIGUIENTE = { por_confirmar: "nuevo", nuevo: "preparando", preparando: "listo" };
-  const ANTERIOR = { preparando: "nuevo", listo: "preparando" };
-  const BOTON = { por_confirmar: "Confirmar", nuevo: "Empezar", preparando: "Listo", listo: "Entregar" };
+  // "nuevo" (pedidos viejos o creados en el local) se trata igual que "en preparación".
+  const SIGUIENTE = { por_confirmar: "preparando", nuevo: "listo", preparando: "listo" };
+  const ANTERIOR = { listo: "preparando" };
+  const BOTON = { por_confirmar: "Confirmar", nuevo: "Listo", preparando: "Listo", listo: "Entregar" };
+  const columna = (estado) => (estado === "nuevo" ? "preparando" : estado);
 
-  const S = { pedidos: [], vista: "nuevo", perfil: null, conocidos: new Set(), primeraCarga: true, sonido: false };
+  const S = { pedidos: [], vista: "preparando", perfil: null, conocidos: new Set(), primeraCarga: true, sonido: false };
 
   /* ---------- Sesión ---------- */
   function show(id) { ["#login", "#noaccess", "#app"].forEach((s) => ($(s).hidden = s !== id)); }
@@ -73,7 +74,7 @@
     if (Date.now() - ultimaLimpieza > 60000) { ultimaLimpieza = Date.now(); await sb.rpc("expirar_sin_confirmar"); }
     const { data, error } = await sb.from("pedidos")
       .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, pedido_items(nombre, variante, cantidad, nota)")
-      .in("estado", COLS.map((c) => c.id))
+      .in("estado", ["por_confirmar", "nuevo", "preparando", "listo"])
       .order("creado", { ascending: true });
     if (error) {
       console.error("Pedidos:", error);
@@ -167,7 +168,7 @@
 
   function render() {
     const grupos = Object.fromEntries(COLS.map((c) => [c.id, []]));
-    S.pedidos.forEach((p) => grupos[p.estado]?.push(p));
+    S.pedidos.forEach((p) => grupos[columna(p.estado)]?.push(p));
     $("#tabs").innerHTML = COLS.map((c) =>
       `<button class="tab" type="button" role="tab" data-tab="${c.id}" aria-selected="${S.vista === c.id}" style="--c:${c.c}">${c.titulo}<b>${grupos[c.id].length}</b></button>`).join("");
     $("#board").innerHTML = COLS.map((c) => `
@@ -176,7 +177,7 @@
         ${grupos[c.id].map(tarjeta).join("") || `<p class="col-empty">${c.vacio}</p>`}
       </section>`).join("");
     $$(".age").forEach(pintarEdad);
-    const activos = grupos.por_confirmar.length + grupos.nuevo.length;
+    const activos = grupos.por_confirmar.length;
     document.title = activos ? `(${activos}) Panel · La Birrieria` : "Panel · La Birrieria";
   }
 
@@ -333,14 +334,14 @@
   $("#envio").addEventListener("close", () => {
     if ($("#envio").returnValue === "ok" && confirmando) {
       const monto = Math.max(0, Math.round(+$("#env-monto").value || 0));
-      cambiarEstado(confirmando.id, "nuevo", { ajuste: monto });
+      cambiarEstado(confirmando.id, "preparando", { ajuste: monto });
     }
     confirmando = null;
   });
 
   /* ---------- Vistas del dueño ---------- */
   const hoyCR = () => new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
-  const ESTADO_TXT = { por_confirmar: "Por confirmar", nuevo: "Nuevo", preparando: "En preparación", listo: "Listo", entregado: "Entregado", no_confirmado: "No confirmado", cancelado: "Cancelado" };
+  const ESTADO_TXT = { por_confirmar: "Por confirmar", nuevo: "En preparación", preparando: "En preparación", listo: "Listo", entregado: "Entregado", no_confirmado: "No confirmado", cancelado: "Cancelado" };
   const PAGO_TXT = { efectivo: "Efectivo", sinpe: "SINPE", tarjeta: "Tarjeta", sin_marcar: "Sin marcar" };
   let vista = "pedidos";
 

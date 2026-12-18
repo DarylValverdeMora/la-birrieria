@@ -72,7 +72,7 @@ button { font: inherit; cursor: pointer; }
 /* ---------- Columnas ---------- */
 .tabs { display: none; }
 .board {
-  flex: 1; display: grid; grid-template-columns: repeat(4, minmax(260px, 1fr)); gap: 14px; align-items: start;
+  flex: 1; display: grid; grid-template-columns: repeat(3, minmax(280px, 1fr)); gap: 14px; align-items: start;
   padding: 14px max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   overflow-x: auto;
 }
