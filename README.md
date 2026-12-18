@@ -26,7 +26,7 @@ La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el se
 - Cocina: tablero de pedidos en tiempo real, crear pedidos de comer aquí / para llevar, cobrar.
 - Administrador: además resumen del día, historial, pausar pedidos web y usuarios.
 - Cuentas con `edita_menu = true` (limboh): editor de precios y agotados. La página lee el menú desde Supabase; `js/data.js` queda como respaldo y para descripciones.
-- Usuarios: Edge Function `supabase/functions/usuarios` (crear, cambiar rol o contraseña, quitar).
+- Usuarios: Edge Function `smooth-worker` en Supabase (código en `supabase/functions/usuarios`) (crear, cambiar rol o contraseña, quitar).
 
 ## Seguridad
 - `supabase/seguridad.sql`: permisos mínimos, límite antispam, envío sin negativos y borrado de teléfono/dirección a los 90 días.

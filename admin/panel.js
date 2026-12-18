@@ -486,7 +486,7 @@
 
   // Usuarios (Edge Function "usuarios")
   async function fn(body) {
-    const { data, error } = await sb.functions.invoke("usuarios", { body });
+    const { data, error } = await sb.functions.invoke("smooth-worker", { body });
     if (error) {
       let msg = "No se pudo conectar con el servicio de usuarios.";
       try { msg = (await error.context.json()).error || msg; } catch {}
