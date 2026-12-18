@@ -541,6 +541,20 @@
 
   /* ---------- Instalable ---------- */
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const yaInstalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let promptInstalar = null;
+  if (!yaInstalada && esIOS) $("#instalar").hidden = false;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); promptInstalar = e; if (!yaInstalada) $("#instalar").hidden = false; });
+  window.addEventListener("appinstalled", () => { $("#instalar").hidden = true; toast("Panel instalado como app"); });
+  $("#instalar").addEventListener("click", async () => {
+    if (promptInstalar) {
+      promptInstalar.prompt();
+      const { outcome } = await promptInstalar.userChoice;
+      if (outcome === "accepted") $("#instalar").hidden = true;
+      promptInstalar = null;
+    } else if (esIOS) $("#ios").showModal();
+  });
 
   sb.auth.getSession().then(({ data }) => arrancar(data.session));
   sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") show("#login"); });

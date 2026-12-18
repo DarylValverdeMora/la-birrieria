@@ -57,6 +57,7 @@
     <div class="bar-actions">
       <button class="btn btn-fire" type="button" id="nuevo">+ Nuevo pedido</button>
       <button class="btn btn-sound" type="button" id="sound" aria-pressed="false">🔔 Sonido</button>
+      <button class="btn btn-ghost" type="button" id="instalar" hidden>⬇ Instalar app</button>
       <button class="btn btn-ghost" type="button" data-logout>Salir</button>
     </div>
   </header>
@@ -194,6 +195,20 @@
         <button class="btn btn-fire btn-send" type="submit" id="sh-send">Enviar a cocina · <span id="sh-total">₡0</span></button>
       </aside>
     </div>
+  </form>
+</dialog>
+
+<!-- Instalar en iPhone / iPad -->
+<dialog class="modal" id="ios">
+  <form method="dialog" class="modal-in">
+    <h2>Instalar en iPhone</h2>
+    <ol class="ios-pasos">
+      <li>Abrí este panel en <strong>Safari</strong>.</li>
+      <li>Tocá el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).</li>
+      <li>Elegí <strong>"Agregar a inicio"</strong> y tocá <strong>Agregar</strong>.</li>
+    </ol>
+    <p class="muted">Va a quedar el ícono de La Birrieria en la pantalla de inicio y se abre como una app.</p>
+    <div class="modal-actions"><button class="btn btn-fire" value="ok">Entendido</button></div>
   </form>
 </dialog>
 
