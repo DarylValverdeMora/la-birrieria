@@ -27,3 +27,9 @@ La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el se
 - Administrador: además resumen del día, historial, pausar pedidos web y usuarios.
 - Cuentas con `edita_menu = true` (limboh): editor de precios y agotados. La página lee el menú desde Supabase; `js/data.js` queda como respaldo y para descripciones.
 - Usuarios: Edge Function `supabase/functions/usuarios` (crear, cambiar rol o contraseña, quitar).
+
+## Seguridad
+- `supabase/seguridad.sql`: permisos mínimos, límite antispam, envío sin negativos y borrado de teléfono/dirección a los 90 días.
+- `tests/pruebas_seguridad.py`: 43 pruebas por rol (anónimo, cuenta sin permiso, cocina, admin) contra un Postgres local con el esquema.
+- Cabeceras (CSP, HSTS, etc.) en `vercel.json`. La librería de Supabase se carga con verificación de integridad (SRI).
+- En Supabase: Authentication → desactivar "Allow new users to sign up" (las cuentas se crean desde el panel).
