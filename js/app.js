@@ -209,7 +209,8 @@
 
   const PAGO_TXT = { efectivo: "Efectivo", sinpe: "SINPE Móvil", tarjeta: "Tarjeta" };
   const metodoPago = () => ($('input[name="pago"]:checked') || {}).value || "";
-  const montoEfectivo = () => { const v = Math.round(+$("#f-paga-con").value || 0); return v > 0 ? v : null; };
+  // Solo se pregunta en exprés: es para que el repartidor lleve el vuelto.
+  const montoEfectivo = () => { if (!$("#e-expres").checked) return null; const v = Math.round(+$("#f-paga-con").value || 0); return v > 0 ? v : null; };
   function message(numero) {
     const expres = $("#e-expres").checked;
     const out = [`Hola ${N.nombre}, quiero hacer este pedido${numero ? ` (pedido #${numero})` : ""}:`, ""];
@@ -342,7 +343,7 @@
     $("#p-tarjeta-l").hidden = expres;
     $("#p-tarjeta-nota").hidden = !expres;
     if (expres && $("#p-tarjeta").checked) $("#p-tarjeta").checked = false;
-    $("#paga-con-field").hidden = metodoPago() !== "efectivo";
+    $("#paga-con-field").hidden = !(expres && metodoPago() === "efectivo");
     if (metodoPago()) $("#pago").classList.remove("falta");
     render();
   });
