@@ -231,6 +231,16 @@
       <label><input type="radio" name="entrega" id="e-llevar" value="Recojo en el local" checked> Recojo en el local</label>
       <label><input type="radio" name="entrega" id="e-expres" value="Servicio exprés"> Servicio exprés</label>
     </fieldset>
+    <fieldset class="mode pago" id="pago">
+      <legend>¿Cómo vas a pagar?</legend>
+      <label><input type="radio" name="pago" id="p-efectivo" value="efectivo"> 💵 Efectivo</label>
+      <label><input type="radio" name="pago" id="p-sinpe" value="sinpe"> 📱 SINPE Móvil</label>
+      <label id="p-tarjeta-l"><input type="radio" name="pago" id="p-tarjeta" value="tarjeta"> 💳 Tarjeta</label>
+    </fieldset>
+    <p class="fine" id="p-tarjeta-nota" hidden>En servicio exprés se paga en efectivo o SINPE.</p>
+    <label class="field" id="paga-con-field" hidden>¿Con cuánto vas a pagar? <span class="opc">(opcional, para llevarte el vuelto)</span>
+      <input id="f-paga-con" type="number" inputmode="numeric" min="0" step="500" placeholder="Ej. 10000">
+    </label>
     <div class="hp" aria-hidden="true"><label>Sitio web <input id="f-web" type="text" tabindex="-1" autocomplete="off"></label></div>
     <label class="field">Tu nombre
       <input id="f-nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ej. Daniela">

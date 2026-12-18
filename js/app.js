@@ -207,6 +207,9 @@
   const total = () => lines().reduce((s, [, l]) => s + l.precio * l.qty, 0);
   const count = () => lines().reduce((s, [, l]) => s + l.qty, 0);
 
+  const PAGO_TXT = { efectivo: "Efectivo", sinpe: "SINPE Móvil", tarjeta: "Tarjeta" };
+  const metodoPago = () => ($('input[name="pago"]:checked') || {}).value || "";
+  const montoEfectivo = () => { const v = Math.round(+$("#f-paga-con").value || 0); return v > 0 ? v : null; };
   function message(numero) {
     const expres = $("#e-expres").checked;
     const out = [`Hola ${N.nombre}, quiero hacer este pedido${numero ? ` (pedido #${numero})` : ""}:`, ""];
@@ -222,6 +225,11 @@
     const tel = $("#f-tel").value.trim();
     if (tel) out.push(`Teléfono: ${tel}`);
     if (expres && dir) out.push(`Dirección: ${dir}`);
+    const pago = metodoPago();
+    if (pago) {
+      const pagaCon = pago === "efectivo" ? montoEfectivo() : null;
+      out.push(`Pago: ${PAGO_TXT[pago]}${pagaCon ? ` (pago con ${crc(pagaCon)})` : ""}`);
+    }
     if (nota) out.push(`Nota: ${nota}`);
     return out.join("\n");
   }
@@ -277,6 +285,8 @@
           p_direccion: expres ? $("#f-dir").value.trim() : "",
           p_nota: $("#f-nota").value.trim(),
           p_telefono: $("#f-tel").value.trim(),
+          p_pago: metodoPago(),
+          p_paga_con: metodoPago() === "efectivo" ? montoEfectivo() : null,
         }),
       });
       if (!res.ok) return null;
@@ -297,6 +307,10 @@
       toast("Escribí tu número de WhatsApp (8 dígitos)"); return;
     }
     $("#f-tel").removeAttribute("aria-invalid");
+    if (!metodoPago()) {
+      $("#pago").classList.add("falta"); $("#pago").scrollIntoView({ block: "center" });
+      toast("Elegí cómo vas a pagar"); return;
+    }
     if (!$("#f-priv").checked) {
       $("#f-priv").closest(".check").classList.add("falta"); $("#f-priv").focus();
       toast("Marcá que aceptás el aviso de privacidad"); return;
@@ -324,6 +338,12 @@
     const expres = $("#e-expres").checked;
     $("#dir-field").hidden = !expres;
     $("#expres-note").hidden = !expres;
+    // En exprés no hay tarjeta: el repartidor no lleva datáfono.
+    $("#p-tarjeta-l").hidden = expres;
+    $("#p-tarjeta-nota").hidden = !expres;
+    if (expres && $("#p-tarjeta").checked) $("#p-tarjeta").checked = false;
+    $("#paga-con-field").hidden = metodoPago() !== "efectivo";
+    if (metodoPago()) $("#pago").classList.remove("falta");
     render();
   });
   $("#expres-note").textContent = N.expres;

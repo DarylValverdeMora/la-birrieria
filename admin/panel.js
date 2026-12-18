@@ -73,7 +73,7 @@
   async function cargar() {
     if (Date.now() - ultimaLimpieza > 60000) { ultimaLimpieza = Date.now(); await sb.rpc("expirar_sin_confirmar"); }
     const { data, error } = await sb.from("pedidos")
-      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, pedido_items(nombre, variante, cantidad, nota)")
+      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, metodo_pago, paga_con, pedido_items(nombre, variante, cantidad, nota)")
       .in("estado", ["por_confirmar", "nuevo", "preparando", "listo"])
       .order("creado", { ascending: true });
     if (error) {
@@ -155,6 +155,7 @@
       ${p.telefono
         ? `<p class="tel">📞 <span>${esc(p.telefono.replace(/(\d{4})(\d{4})/, "$1 $2"))}</span><a class="wa" href="${waCliente(p)}" target="_blank" rel="noopener" aria-label="Escribirle por WhatsApp al ${esc(p.telefono)}">Escribirle</a></p>`
         : p.origen === "web" ? `<p class="tel sin">📞 <span>Sin teléfono</span></p>` : ""}
+      ${p.metodo_pago ? `<p class="pago-l">${{ efectivo: "💵 Efectivo", sinpe: "📱 SINPE", tarjeta: "💳 Tarjeta" }[p.metodo_pago] || ""}${p.metodo_pago === "efectivo" && p.paga_con ? ` · paga con ${crc(p.paga_con)}${p.paga_con >= p.total ? ` · vuelto <b>${crc(p.paga_con - p.total)}</b>` : ` · <b>no alcanza</b>`}` : ""}</p>` : ""}
       ${p.nota ? `<p class="note">📝 ${esc(p.nota)}</p>` : ""}
       <div class="card-total"><span>Total</span><strong>${crc(p.total)}</strong></div>
       <div class="card-actions">
@@ -278,6 +279,7 @@
     pagando = p;
     $("#pay-title").textContent = `Entregar pedido #${p.numero}`;
     $("#pay-total").textContent = `Total a cobrar: ${crc(p.total)}`;
+    const m = $(`#pay-form input[value="${p.metodo_pago || "efectivo"}"]`); if (m) m.checked = true;
     $("#pay").showModal();
   }
   $("#pay").addEventListener("close", () => {

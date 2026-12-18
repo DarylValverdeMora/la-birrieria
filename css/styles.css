@@ -447,3 +447,10 @@ p { margin: 0; }
 .next-cat:hover { background: var(--crema); border-style: solid; }
 .no-hay { color: var(--suave); font-weight: 600; padding: 20px 0; }
 @media (min-width: 900px) { .next-cat { width: auto; padding: 0 26px; } }
+
+.mode.pago { display: flex; flex-wrap: wrap; }
+.mode.pago legend { width: 100%; }
+.mode.pago label { flex: 1 1 0; min-width: 96px; }
+.mode.pago label { justify-content: center; text-align: center; }
+.mode.falta { outline: 2px solid var(--fuego); outline-offset: 4px; border-radius: 12px; }
+.opc { font-weight: 500; color: var(--suave); }

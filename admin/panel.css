@@ -290,3 +290,6 @@ table.hist { width: 100%; border-collapse: collapse; min-width: 820px; }
 .tel.sin span { font: 600 .95rem var(--f-body); color: var(--suave); }
 
 .ios-pasos { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; line-height: 1.45; }
+
+.pago-l { font-weight: 700; font-size: .95rem; }
+.pago-l b { color: var(--brasa); }
