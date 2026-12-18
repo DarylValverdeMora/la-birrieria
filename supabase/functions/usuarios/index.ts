@@ -29,6 +29,9 @@ Deno.serve(async (req) => {
   let body: Record<string, string>;
   try { body = await req.json(); } catch { return json({ error: "Solicitud no válida." }, 400); }
   const rolOk = (r: string) => r === "admin" || r === "cocina";
+  // La cuenta de soporte (la que edita el menú) solo se cambia desde Supabase.
+  const esSoporte = async (id: string) =>
+    !!(await admin.from("perfiles").select("edita_menu").eq("user_id", id).maybeSingle()).data?.edita_menu;
 
   try {
     switch (body.accion) {
@@ -57,17 +60,20 @@ Deno.serve(async (req) => {
         return json({ ok: true });
       }
       case "rol": {
+        if (body.user_id !== yo.id && await esSoporte(body.user_id)) return json({ error: "Esa es la cuenta de soporte de limboh; se administra aparte." }, 400);
         if (body.user_id === yo.id) return json({ error: "No podés cambiar tu propio rol." }, 400);
         if (!rolOk(body.rol)) return json({ error: "Rol no válido." }, 400);
         await admin.from("perfiles").update({ rol: body.rol }).eq("user_id", body.user_id);
         return json({ ok: true });
       }
       case "clave": {
+        if (body.user_id !== yo.id && await esSoporte(body.user_id)) return json({ error: "Esa es la cuenta de soporte de limboh; se administra aparte." }, 400);
         if (String(body.password ?? "").length < 8) return json({ error: "La contraseña necesita al menos 8 caracteres." }, 400);
         const { error } = await admin.auth.admin.updateUserById(body.user_id, { password: body.password });
         return error ? json({ error: "No se pudo cambiar la contraseña." }, 400) : json({ ok: true });
       }
       case "quitar": {
+        if (body.user_id !== yo.id && await esSoporte(body.user_id)) return json({ error: "Esa es la cuenta de soporte de limboh; se administra aparte." }, 400);
         if (body.user_id === yo.id) return json({ error: "No podés quitar tu propia cuenta." }, 400);
         await admin.from("perfiles").delete().eq("user_id", body.user_id);
         await admin.auth.admin.deleteUser(body.user_id);

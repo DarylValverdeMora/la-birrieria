@@ -422,3 +422,6 @@ p { margin: 0; }
 .it.off .it-price { font-family: var(--f-body); font-size: .85rem; font-weight: 700; color: var(--suave); }
 .add-off { background: var(--linea); color: var(--suave); border-color: var(--linea); cursor: default; }
 .fav .btn:disabled { background: var(--linea); color: var(--suave); box-shadow: none; cursor: not-allowed; }
+
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.fine a, .foot-small a { color: inherit; text-underline-offset: 3px; }

@@ -10,7 +10,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="La Birrieria · Lo mejor de la birria">
 <meta property="og:description" content="Birriatacos, quesabirrias y birriaramen en Turrialba. Armá tu pedido y envialo por WhatsApp.">
-<meta property="og:image" content="assets/og.jpg">
+<meta property="og:image" content="https://la-birrieria.vercel.app/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://la-birrieria.vercel.app/">
+<link rel="canonical" href="https://la-birrieria.vercel.app/">
 <meta property="og:locale" content="es_CR">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -192,6 +196,7 @@
       <li><a class="js-wa" href="#" target="_blank" rel="noopener">WhatsApp 7151-2453</a></li>
       <li><a class="js-map" href="#" target="_blank" rel="noopener">Cómo llegar</a></li>
     </ul>
+    <p class="foot-small"><a href="privacidad">Aviso de privacidad</a></p>
     <p class="foot-small">© <span id="yr">2026</span> La Birrieria · Sitio hecho por limboh</p>
   </div>
 </footer>
@@ -222,6 +227,7 @@
       <label><input type="radio" name="entrega" id="e-llevar" value="Recojo en el local" checked> Recojo en el local</label>
       <label><input type="radio" name="entrega" id="e-expres" value="Servicio exprés"> Servicio exprés</label>
     </fieldset>
+    <div class="hp" aria-hidden="true"><label>Sitio web <input id="f-web" type="text" tabindex="-1" autocomplete="off"></label></div>
     <label class="field">Tu nombre
       <input id="f-nombre" type="text" autocomplete="name" maxlength="60" placeholder="Ej. Daniela">
     </label>
@@ -237,7 +243,7 @@
     <p class="fine" id="expres-note" hidden></p>
 
     <a class="btn btn-fire btn-block" id="send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
-    <p class="fine">Guardamos tu nombre, teléfono, dirección y nota solo para preparar, confirmar y entregar este pedido.</p>
+    <p class="fine">Usamos tu nombre, teléfono, dirección y nota solo para preparar, confirmar y entregar este pedido. <a href="privacidad">Aviso de privacidad</a>.</p>
     <p class="fine">Se abre WhatsApp con tu pedido escrito. El local te confirma el total y el tiempo de entrega. ¿No abre? Escribí al <strong data-tel>7151-2453</strong>.</p>
     <button class="link" type="button" id="clear">Vaciar pedido</button>
   </form>

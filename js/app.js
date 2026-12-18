@@ -273,6 +273,7 @@
   $("#send").addEventListener("click", async (e) => {
     e.preventDefault();
     if (PAUSA) { toast("Los pedidos por la página están pausados"); return; }
+    if ($("#f-web").value) { cart = {}; save(); render(); drawer.close(); return; }   // trampa para bots
     if (!count() || enviando) return;
     const telOk = /^(\+?506)?\d{8}$/.test($("#f-tel").value.replace(/[\s-]/g, ""));
     if (!telOk) {
