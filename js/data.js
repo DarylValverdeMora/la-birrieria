@@ -22,15 +22,15 @@ window.LB = {
     instagram: "labirrieria__",
     facebook: "", // [PLACEHOLDER] usuario de Facebook, si tienen
     tiktok: "", // [PLACEHOLDER] usuario de TikTok, si tienen
-    direccion: "Turrialba centro", // [PLACEHOLDER] dirección exacta con señas
+    direccion: "Frente al parquecito de La Dominica, Turrialba",
     mapsUrl: "https://maps.app.goo.gl/UsgdoxPhNPQ6Hca86",
     coords: { lat: 9.9107299, lng: -83.6896525 },
     horario: { abre: 11, cierra: 23, texto: "Todos los días · 11:00 a.m. – 11:00 p.m." },
-    expres: "El costo del servicio exprés se confirma por WhatsApp según tu zona.", // [PLACEHOLDER] zonas y tarifa
+    expres: "El costo del servicio exprés se confirma por WhatsApp según tu zona.", // sin zonas ni tarifas fijas por ahora
     pagos: "Efectivo, SINPE Móvil y tarjeta",
   },
 
-  // Fotos tomadas del Instagram del negocio. [PLACEHOLDER] Confirmar permiso de uso.
+  // Fotos tomadas del Instagram del negocio (el dueño dio permiso de uso).
   favoritos: [
     {
       id: "birriatacos", img: "assets/birriatacos.webp", nombre: "Birriatacos",
