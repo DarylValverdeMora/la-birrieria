@@ -27,7 +27,7 @@ window.LB = {
     coords: { lat: 9.9107299, lng: -83.6896525 },
     horario: { abre: 11, cierra: 23, texto: "Todos los días · 11:00 a.m. – 11:00 p.m." },
     expres: "El costo del servicio exprés se confirma por WhatsApp según tu zona.", // [PLACEHOLDER] zonas y tarifa
-    pagos: "Efectivo y SINPE Móvil", // [PLACEHOLDER] confirmar métodos de pago
+    pagos: "Efectivo, SINPE Móvil y tarjeta",
   },
 
   // Fotos tomadas del Instagram del negocio. [PLACEHOLDER] Confirmar permiso de uso.

@@ -1,4 +1,9 @@
 (() => {
+  if (!window.supabase?.createClient) {
+    document.body.innerHTML = '<main class="login"><div class="login-card"><h1>Sin conexión</h1><p class="muted">No se pudo cargar el panel. Revisá el internet y recargá la página.</p><button class="btn btn-fire" id="recargar">Recargar</button></div></main>';
+    document.getElementById("recargar").addEventListener("click", () => location.reload());
+    return;
+  }
   const { url, key } = window.LB.supabase;
   const sb = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
   const $ = (s) => document.querySelector(s);
