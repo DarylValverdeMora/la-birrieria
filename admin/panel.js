@@ -517,7 +517,7 @@
     const row = b.closest(".u-row"); const uid = row.dataset.uid;
     if (b.dataset.u === "clave") {
       if (row.querySelector(".u-inline")) return;
-      row.insertAdjacentHTML("beforeend", `<form class="u-inline"><input type="text" minlength="8" placeholder="Contraseña nueva (mín. 8)" aria-label="Contraseña nueva"><button class="btn btn-fire">Guardar</button></form>`);
+      row.insertAdjacentHTML("beforeend", `<form class="u-inline"><input type="text" minlength="10" placeholder="Contraseña nueva (mín. 10, letras y números)" aria-label="Contraseña nueva"><button class="btn btn-fire">Guardar</button></form>`);
       row.querySelector(".u-inline").addEventListener("submit", async (ev) => {
         ev.preventDefault(); const pw = ev.target.querySelector("input").value;
         const r = await fn({ accion: "clave", user_id: uid, password: pw });
