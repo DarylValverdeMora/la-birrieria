@@ -57,6 +57,7 @@
     <div class="bar-actions">
       <button class="btn btn-fire" type="button" id="nuevo">+ Nuevo pedido</button>
       <button class="btn btn-sound" type="button" id="sound" aria-pressed="false">🔔 Sonido</button>
+      <button class="btn btn-ghost" type="button" id="imp-cfg" aria-haspopup="dialog">🖨️ Impresión</button>
       <button class="btn btn-ghost" type="button" id="instalar" hidden>⬇ Instalar app</button>
       <button class="btn btn-ghost" type="button" data-logout>Salir</button>
     </div>
@@ -211,6 +212,28 @@
     <div class="modal-actions"><button class="btn btn-fire" value="ok">Entendido</button></div>
   </form>
 </dialog>
+
+<!-- Ajustes de impresión (se guardan en este dispositivo) -->
+<dialog class="modal" id="imp">
+  <form method="dialog" class="modal-in">
+    <h2>Impresión de tickets</h2>
+    <label class="check-row"><input type="checkbox" id="imp-auto"> Imprimir el ticket automáticamente al confirmar un pedido o crearlo en el local</label>
+    <fieldset class="pay-opts imp-papel">
+      <legend>Ancho del papel</legend>
+      <label><input type="radio" name="papel" value="80" checked> 80 mm</label>
+      <label><input type="radio" name="papel" value="58"> 58 mm</label>
+      <label><input type="radio" name="papel" value="carta"> Hoja normal</label>
+    </fieldset>
+    <p class="muted">El ticket sale en la impresora que elijás en la ventana de imprimir. Estos ajustes quedan guardados solo en este dispositivo.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="imp-prueba">Imprimir prueba</button>
+      <button class="btn btn-fire" value="ok">Listo</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Ticket que se imprime -->
+<div id="ticket" aria-hidden="true"></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

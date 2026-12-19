@@ -296,3 +296,34 @@ table.hist { width: 100%; border-collapse: collapse; min-width: 820px; }
 
 .mapa-l { display: inline-flex; align-items: center; margin-top: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--tinta); color: var(--crema); font-weight: 700; font-size: .85rem; text-decoration: none; }
 .sin-ubic { color: #9B1C12 !important; font-weight: 700; }
+
+/* ---------- Ajustes de impresión ---------- */
+.check-row { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; line-height: 1.4; cursor: pointer; }
+.check-row input { width: 22px; height: 22px; flex: none; accent-color: var(--fuego); margin: 0; }
+
+/* ---------- Ticket (solo al imprimir) ---------- */
+#ticket { display: none; }
+@media print {
+  body.imprimiendo > *:not(#ticket) { display: none !important; }
+  body.imprimiendo { background: #fff !important; color: #000 !important; }
+  body.imprimiendo #ticket { display: block; }
+  #ticket { width: 72mm; padding: 2mm 3mm; font: 600 12px/1.35 "Figtree", Arial, sans-serif; color: #000; }
+  body[data-papel="58"] #ticket { width: 48mm; font-size: 10.5px; padding: 1mm 2mm; }
+  body[data-papel="carta"] #ticket { width: 90mm; font-size: 13px; }
+  #ticket hr { border: 0; border-top: 1.5px dashed #000; margin: 5px 0; }
+  #ticket table { width: 100%; border-collapse: collapse; }
+  #ticket td { vertical-align: top; padding: 2px 0; }
+  #ticket td.q { width: 2.2em; font-weight: 800; }
+  #ticket td.m { text-align: right; white-space: nowrap; padding-left: 4px; }
+  #ticket .in { font-weight: 500; font-size: .9em; }
+  .t-c { text-align: center; }
+  .t-marca { font: 400 20px/1.1 "Rye", Georgia, serif; }
+  .t-sub { font-weight: 500; font-size: .92em; }
+  .t-num { font-size: 22px; font-weight: 900; margin: 2px 0; }
+  .t-tipo { font-weight: 900; font-size: 14px; letter-spacing: .04em; }
+  .t-r { display: flex; justify-content: space-between; gap: 8px; }
+  .t-total { font-size: 17px; font-weight: 900; margin: 2px 0; }
+  .t-nota { font-size: 13px; }
+  .t-qr svg { width: 30mm; height: 30mm; margin: 4px auto 2px; display: block; }
+  body[data-papel="58"] .t-qr svg { width: 26mm; height: 26mm; }
+}

@@ -73,7 +73,7 @@
   async function cargar() {
     if (Date.now() - ultimaLimpieza > 60000) { ultimaLimpieza = Date.now(); await sb.rpc("expirar_sin_confirmar"); }
     const { data, error } = await sb.from("pedidos")
-      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, metodo_pago, paga_con, lat, lng, pedido_items(nombre, variante, cantidad, nota)")
+      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, metodo_pago, paga_con, lat, lng, pedido_items(nombre, variante, cantidad, nota, precio)")
       .in("estado", ["por_confirmar", "nuevo", "preparando", "listo"])
       .order("creado", { ascending: true });
     if (error) {
@@ -90,6 +90,7 @@
     S.primeraCarga = false;
     S.pedidos = data;
     render();
+    if (imprimirAlCargar) { const pn = data.find((x) => x.numero === imprimirAlCargar); imprimirAlCargar = null; if (pn) imprimir(pn); }
     setTimeout(() => { S.flash = new Set(); }, 3000);
   }
 
@@ -115,10 +116,11 @@
     const card = document.querySelector(`[data-id="${id}"]`);
     card?.classList.add("sending");
     const { error } = await sb.from("pedidos").update({ estado, ...extra }).eq("id", id);
-    if (error) { card?.classList.remove("sending"); toast("No se guardó el cambio. Intentá de nuevo."); return; }
+    if (error) { card?.classList.remove("sending"); toast("No se guardó el cambio. Intentá de nuevo."); return false; }
     const p = S.pedidos.find((x) => x.id === id);
-    if (p) p.estado = estado;
+    if (p) { p.estado = estado; Object.assign(p, extra); if ("ajuste" in extra) p.total = (p.subtotal || 0) + extra.ajuste; }
     render();
+    return true;
   }
 
   /* ---------- Pintar ---------- */
@@ -165,6 +167,7 @@
         ${ANTERIOR[p.estado] ? `<button class="btn btn-soft" data-back="${p.id}" aria-label="Devolver el pedido ${p.numero} al paso anterior">↩</button>` : ""}
         ${p.estado === "por_confirmar" ? `<button class="btn btn-soft" data-noconf="${p.id}">No confirmado</button>` : ""}
         ${p.estado !== "por_confirmar" ? `<button class="btn btn-add" data-add="${p.id}" aria-label="Agregar productos al pedido ${p.numero}">+ Agregar</button>` : ""}
+        ${p.estado !== "por_confirmar" ? `<button class="btn btn-add" data-print="${p.id}" aria-label="Imprimir el ticket del pedido ${p.numero}">🖨️</button>` : ""}
         <button class="btn ${p.estado === "listo" ? "btn-fire" : "btn-next"}" data-next="${p.id}">${BOTON[p.estado]}</button>
       </div>
     </article>`;
@@ -194,6 +197,7 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.add) { const pa = S.pedidos.find((x) => x.id === b.dataset.add); if (pa) abrirSheet(pa); return; }
+    if (b.dataset.print) { const pp = S.pedidos.find((x) => x.id === b.dataset.print); if (pp) imprimir(pp); return; }
     const id = b.dataset.next || b.dataset.back || b.dataset.noconf;
     const p = S.pedidos.find((x) => x.id === id);
     if (!p) return;
@@ -201,7 +205,8 @@
     if (b.dataset.noconf) return cambiarEstado(id, "no_confirmado");
     if (p.estado === "listo") return abrirPago(p);
     if (p.estado === "por_confirmar" && p.entrega === "expres") return abrirEnvio(p);
-    cambiarEstado(id, SIGUIENTE[p.estado]);
+    const eraPorConfirmar = p.estado === "por_confirmar";
+    cambiarEstado(id, SIGUIENTE[p.estado]).then((ok) => { if (ok && eraPorConfirmar && IMP.auto) imprimir(p); });
   });
 
   /* ---------- Tomar pedido en el local ---------- */
@@ -272,7 +277,7 @@
     if (res.error) { err.textContent = "No se pudo guardar: " + (res.error.message || "revisá la conexión."); err.hidden = false; return; }
     $("#sheet").close();
     if (T.pedido) toast(`Productos agregados al pedido #${T.pedido.numero}`);
-    else { const n = (Array.isArray(res.data) ? res.data[0] : res.data)?.numero; toast(`Pedido #${n} enviado a cocina`); }
+    else { const n = (Array.isArray(res.data) ? res.data[0] : res.data)?.numero; toast(`Pedido #${n} enviado a cocina`); imprimirAlCargar = IMP.auto ? n : null; }
     cargar();
   });
 
@@ -339,7 +344,8 @@
   $("#envio").addEventListener("close", () => {
     if ($("#envio").returnValue === "ok" && confirmando) {
       const monto = Math.max(0, Math.round(+$("#env-monto").value || 0));
-      cambiarEstado(confirmando.id, "preparando", { ajuste: monto });
+      const pc = confirmando;
+      cambiarEstado(pc.id, "preparando", { ajuste: monto }).then((ok) => { if (ok && IMP.auto) imprimir(pc); });
     }
     confirmando = null;
   });
@@ -543,6 +549,85 @@
     if (r.error) { err.textContent = r.error; err.hidden = false; return; }
     e.target.reset(); toast("Cuenta creada. Ya puede iniciar sesión."); verUsuarios();
   });
+
+  /* ---------- Tickets ---------- */
+  let imprimirAlCargar = null;
+  const IMP = { auto: false, papel: "80" };
+  try { Object.assign(IMP, JSON.parse(localStorage.getItem("lb-imp") || "{}")); } catch {}
+  const guardarImp = () => { try { localStorage.setItem("lb-imp", JSON.stringify(IMP)); } catch {} };
+  $("#imp-cfg").addEventListener("click", () => {
+    $("#imp-auto").checked = IMP.auto;
+    const r = $(`#imp input[name="papel"][value="${IMP.papel}"]`); if (r) r.checked = true;
+    $("#imp").showModal();
+  });
+  $("#imp").addEventListener("change", () => {
+    IMP.auto = $("#imp-auto").checked;
+    IMP.papel = ($('#imp input[name="papel"]:checked') || {}).value || "80";
+    guardarImp();
+  });
+  $("#imp-prueba").addEventListener("click", () => {
+    imprimir({ numero: 0, creado: new Date().toISOString(), origen: "local", cliente: "Prueba de impresión", total: 2900, subtotal: 2900, ajuste: 0,
+      pedido_items: [{ nombre: "Birriatacos", variante: "3 ×", cantidad: 1, precio: 2900, nota: "" }], nota: "Ticket de prueba" });
+  });
+
+  let cargaQR = null;
+  function cargarQR() {
+    if (window.qrcode) return Promise.resolve();
+    if (cargaQR) return cargaQR;
+    cargaQR = new Promise((ok, mal) => {
+      const js = document.createElement("script");
+      js.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+      js.integrity = "sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1"; js.crossOrigin = "anonymous";
+      js.onload = ok; js.onerror = () => { cargaQR = null; mal(); };
+      document.head.appendChild(js);
+    });
+    return cargaQR;
+  }
+  const TIPO = { web: "Pedido web", local: "Comer aquí", llevar: "Para llevar" };
+  const PAGO = { efectivo: "Efectivo", sinpe: "SINPE Móvil", tarjeta: "Tarjeta" };
+
+  async function imprimir(p) {
+    const fecha = new Date(p.creado || Date.now()).toLocaleString("es-CR", { timeZone: "America/Costa_Rica", day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit" });
+    const ruta = p.entrega === "expres" && p.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${(+p.lat).toFixed(6)},${(+p.lng).toFixed(6)}` : "";
+    let qr = "";
+    if (ruta) { try { await cargarQR(); const q = qrcode(0, "M"); q.addData(ruta); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); } catch {} }
+    const items = (p.pedido_items || []).map((i) => `
+      <tr><td class="q">${i.cantidad}×</td><td>${esc(i.nombre)}${i.variante ? ` (${esc(i.variante.replace(" ×", " u."))})` : ""}${i.nota ? `<div class="in">${esc(i.nota)}</div>` : ""}</td>
+      <td class="m">${i.precio != null ? crc(i.precio * i.cantidad) : ""}</td></tr>`).join("");
+    const vuelto = p.metodo_pago === "efectivo" && p.paga_con && p.paga_con >= p.total ? p.paga_con - p.total : null;
+    $("#ticket").innerHTML = `
+      <div class="t-c t-marca">LA BIRRIERIA</div>
+      <div class="t-c t-sub">Lo mejor de la birria · Turrialba</div>
+      <div class="t-c t-sub">WhatsApp 7151-2453</div>
+      <hr>
+      <div class="t-c t-num">PEDIDO #${p.numero}</div>
+      <div class="t-c">${esc(fecha)}</div>
+      <div class="t-c t-tipo">${TIPO[p.origen] || ""}${p.origen === "web" ? (p.entrega === "expres" ? " · EXPRÉS" : " · RECOGE") : ""}</div>
+      <hr>
+      ${p.cliente ? `<div><b>Cliente:</b> ${esc(p.cliente)}</div>` : ""}
+      ${p.telefono ? `<div><b>Tel:</b> ${esc(p.telefono.replace(/(\d{4})(\d{4})/, "$1 $2"))}</div>` : ""}
+      ${p.entrega === "expres" && p.direccion ? `<div><b>Dirección:</b> ${esc(p.direccion)}</div>` : ""}
+      <hr>
+      <table>${items}</table>
+      <hr>
+      ${p.ajuste ? `<div class="t-r"><span>Subtotal</span><span>${crc(p.subtotal)}</span></div><div class="t-r"><span>Envío</span><span>${crc(p.ajuste)}</span></div>` : ""}
+      <div class="t-r t-total"><span>TOTAL</span><span>${crc(p.total)}</span></div>
+      ${p.metodo_pago ? `<div class="t-r"><span>Pago</span><span>${PAGO[p.metodo_pago] || ""}</span></div>` : ""}
+      ${p.paga_con ? `<div class="t-r"><span>Paga con</span><span>${crc(p.paga_con)}</span></div>` : ""}
+      ${vuelto != null ? `<div class="t-r"><span>Vuelto</span><span>${crc(vuelto)}</span></div>` : ""}
+      ${p.nota ? `<hr><div class="t-nota"><b>NOTA:</b> ${esc(p.nota)}</div>` : ""}
+      ${qr ? `<hr><div class="t-c t-qr">${qr}<div>Escaneá para la ruta</div></div>` : ""}
+      <hr>
+      <div class="t-c">¡Gracias por su compra!</div>`;
+    const tam = IMP.papel === "carta" ? "auto" : `${IMP.papel}mm auto`;
+    let pg = document.getElementById("imp-page");
+    if (!pg) { pg = document.createElement("style"); pg.id = "imp-page"; document.head.appendChild(pg); }
+    pg.textContent = `@page { size: ${tam}; margin: ${IMP.papel === "carta" ? "12mm" : "0"}; }`;
+    document.body.dataset.papel = IMP.papel;
+    document.body.classList.add("imprimiendo");
+    setTimeout(() => window.print(), 50);
+  }
+  window.addEventListener("afterprint", () => document.body.classList.remove("imprimiendo"));
 
   /* ---------- Instalable ---------- */
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
