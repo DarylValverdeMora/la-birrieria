@@ -205,8 +205,10 @@
     if (b.dataset.noconf) return cambiarEstado(id, "no_confirmado");
     if (p.estado === "listo") return abrirPago(p);
     if (p.estado === "por_confirmar" && p.entrega === "expres") return abrirEnvio(p);
-    const eraPorConfirmar = p.estado === "por_confirmar";
-    cambiarEstado(id, SIGUIENTE[p.estado]).then((ok) => { if (ok && eraPorConfirmar && IMP.auto) imprimir(p); });
+    // Se imprime en el mismo toque (antes de esperar a la base): Safari y iPhone bloquean
+    // la impresión si no sale directo de un toque del usuario.
+    if (p.estado === "por_confirmar" && IMP.auto) imprimir(p);
+    cambiarEstado(id, SIGUIENTE[p.estado]);
   });
 
   /* ---------- Tomar pedido en el local ---------- */
@@ -341,11 +343,17 @@
     $("#env-monto").oninput = tot; tot();
     $("#envio").showModal();
   }
+  // Imprimir en el mismo toque de "Confirmar" (ver arriba), con el envío ya sumado.
+  $("#envio form").addEventListener("submit", (e) => {
+    if (!IMP.auto || !confirmando || (e.submitter && e.submitter.value !== "ok")) return;
+    const monto = Math.max(0, Math.round(+$("#env-monto").value || 0));
+    imprimir({ ...confirmando, ajuste: monto, total: (confirmando.subtotal || 0) + monto });
+  });
   $("#envio").addEventListener("close", () => {
     if ($("#envio").returnValue === "ok" && confirmando) {
       const monto = Math.max(0, Math.round(+$("#env-monto").value || 0));
       const pc = confirmando;
-      cambiarEstado(pc.id, "preparando", { ajuste: monto }).then((ok) => { if (ok && IMP.auto) imprimir(pc); });
+      cambiarEstado(pc.id, "preparando", { ajuste: monto });
     }
     confirmando = null;
   });
@@ -553,6 +561,8 @@
   /* ---------- Tickets ---------- */
   let imprimirAlCargar = null;
   const IMP = { auto: false, papel: "80" };
+  // El QR se carga desde el inicio para que imprimir no tenga que esperar (ver imprimir).
+  setTimeout(() => cargarQR().catch(() => {}), 1500);
   try { Object.assign(IMP, JSON.parse(localStorage.getItem("lb-imp") || "{}")); } catch {}
   const guardarImp = () => { try { localStorage.setItem("lb-imp", JSON.stringify(IMP)); } catch {} };
   $("#imp-cfg").addEventListener("click", () => {
@@ -586,11 +596,12 @@
   const TIPO = { web: "Pedido web", local: "Comer aquí", llevar: "Para llevar" };
   const PAGO = { efectivo: "Efectivo", sinpe: "SINPE Móvil", tarjeta: "Tarjeta" };
 
-  async function imprimir(p) {
+  function imprimir(p) {
     const fecha = new Date(p.creado || Date.now()).toLocaleString("es-CR", { timeZone: "America/Costa_Rica", day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit" });
     const ruta = p.entrega === "expres" && p.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${(+p.lat).toFixed(6)},${(+p.lng).toFixed(6)}` : "";
     let qr = "";
-    if (ruta) { try { await cargarQR(); const q = qrcode(0, "M"); q.addData(ruta); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); } catch {} }
+    if (ruta && !window.qrcode) cargarQR().catch(() => {});
+    if (ruta && window.qrcode) { try { const q = qrcode(0, "M"); q.addData(ruta); q.make(); qr = q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); } catch {} }
     const items = (p.pedido_items || []).map((i) => `
       <tr><td class="q">${i.cantidad}×</td><td>${esc(i.nombre)}${i.variante ? ` (${esc(i.variante.replace(" ×", " u."))})` : ""}${i.nota ? `<div class="in">${esc(i.nota)}</div>` : ""}</td>
       <td class="m">${i.precio != null ? crc(i.precio * i.cantidad) : ""}</td></tr>`).join("");
@@ -625,7 +636,7 @@
     pg.textContent = `@page { size: ${tam}; margin: ${IMP.papel === "carta" ? "12mm" : "0"}; }`;
     document.body.dataset.papel = IMP.papel;
     document.body.classList.add("imprimiendo");
-    setTimeout(() => window.print(), 50);
+    window.print(); // directo, sin esperas: si no, Safari lo toma como impresión automática y la bloquea
   }
   window.addEventListener("afterprint", () => document.body.classList.remove("imprimiendo"));
 
