@@ -251,6 +251,19 @@
     <label class="field" id="dir-field" hidden>Dirección y señas
       <textarea id="f-dir" rows="2" maxlength="240" placeholder="Barrio, casa, color del portón…"></textarea>
     </label>
+    <div class="ubic" id="ubic-field" hidden>
+      <p class="ubic-t">Ubicación de entrega <span class="opc">(obligatoria para el exprés)</span></p>
+      <div class="ubic-btns" id="ubic-btns">
+        <button type="button" class="btn-ubic" id="ubic-gps">📍 Usar mi ubicación actual</button>
+        <button type="button" class="btn-ubic" id="ubic-mapa">🗺️ Elegir en el mapa</button>
+      </div>
+      <p class="ubic-ok" id="ubic-ok" hidden>
+        <span>✓ Ubicación lista</span>
+        <a id="ubic-ver" href="#" target="_blank" rel="noopener">Ver en Maps</a>
+        <button type="button" class="link" id="ubic-cambiar">Cambiar</button>
+      </p>
+      <p class="fine" id="ubic-msg" role="status"></p>
+    </div>
     <label class="field">Nota para la cocina
       <textarea id="f-nota" rows="2" maxlength="240" placeholder="Ej. birriatacos de pollo, sin cebolla"></textarea>
     </label>
@@ -258,10 +271,29 @@
 
     <label class="check"><input type="checkbox" id="f-priv"> <span>Leí y acepto el <a href="privacidad" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
     <a class="btn btn-fire btn-block" id="send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
-    <p class="fine">Usamos tu nombre, teléfono, dirección y nota solo para preparar, confirmar y entregar este pedido.</p>
+    <p class="fine">Usamos tu nombre, teléfono, dirección, ubicación y nota solo para preparar, confirmar y entregar este pedido.</p>
     <p class="fine">Se abre WhatsApp con tu pedido escrito. El local te confirma el total y el tiempo de entrega. ¿No abre? Escribí al <strong data-tel>7151-2453</strong>.</p>
     <button class="link" type="button" id="clear">Vaciar pedido</button>
   </form>
+</dialog>
+
+<!-- Elegir el punto de entrega en el mapa -->
+<dialog class="mapa" id="mapa" aria-labelledby="mapa-t">
+  <div class="mapa-in">
+    <header class="mapa-head">
+      <h2 id="mapa-t">Mové el mapa hasta tu casa</h2>
+      <button class="x" type="button" id="mapa-cerrar" aria-label="Cerrar el mapa">×</button>
+    </header>
+    <div class="mapa-wrap">
+      <div id="mapa-div" aria-label="Mapa para elegir la ubicación de entrega"></div>
+      <svg class="mapa-pin" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51C12 38 2 30 2 19a18 18 0 1 1 36 0c0 11-10 19-18 32Z"/><circle cx="20" cy="19" r="7"/></svg>
+      <p class="mapa-cargando" id="mapa-cargando">Cargando el mapa…</p>
+    </div>
+    <footer class="mapa-foot">
+      <button type="button" class="btn btn-cream btn-sm" id="mapa-gps">📍 Mi ubicación</button>
+      <button type="button" class="btn btn-fire" id="mapa-ok">Usar este punto</button>
+    </footer>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

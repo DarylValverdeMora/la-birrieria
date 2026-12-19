@@ -73,7 +73,7 @@
   async function cargar() {
     if (Date.now() - ultimaLimpieza > 60000) { ultimaLimpieza = Date.now(); await sb.rpc("expirar_sin_confirmar"); }
     const { data, error } = await sb.from("pedidos")
-      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, metodo_pago, paga_con, pedido_items(nombre, variante, cantidad, nota)")
+      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, metodo_pago, paga_con, lat, lng, pedido_items(nombre, variante, cantidad, nota)")
       .in("estado", ["por_confirmar", "nuevo", "preparando", "listo"])
       .order("creado", { ascending: true });
     if (error) {
@@ -141,7 +141,10 @@
   function tarjeta(p) {
     const o = ORIGEN[p.origen] || ORIGEN.web;
     const quien = p.origen === "web"
-      ? `${esc(p.cliente || "Sin nombre")}<small>${p.entrega === "expres" ? "🛵 Exprés" + (p.direccion ? " · " + esc(p.direccion) : "") : "Recoge en el local"}</small>`
+      ? `${esc(p.cliente || "Sin nombre")}<small>${p.entrega === "expres" ? "🛵 Exprés" + (p.direccion ? " · " + esc(p.direccion) : "") : "Recoge en el local"}</small>${
+          p.entrega === "expres" ? (p.lat != null
+            ? `<a class="mapa-l" href="https://www.google.com/maps/dir/?api=1&destination=${(+p.lat).toFixed(6)},${(+p.lng).toFixed(6)}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>`
+            : `<small class="sin-ubic">📍 Sin ubicación: pedila por WhatsApp</small>`) : ""}`
       : esc(p.cliente || "Sin nombre");
     const items = (p.pedido_items || []).map((i) =>
       `<li><b>${i.cantidad}×</b><span>${esc(i.nombre)}${i.variante ? ` <small>(${esc(i.variante.replace(" ×", " u."))})</small>` : ""}${i.nota ? `<br><small>${esc(i.nota)}</small>` : ""}</span></li>`).join("");

@@ -226,6 +226,7 @@
     const tel = $("#f-tel").value.trim();
     if (tel) out.push(`Teléfono: ${tel}`);
     if (expres && dir) out.push(`Dirección: ${dir}`);
+    if (expres && UBIC) out.push(`Ubicación: ${mapsLink(UBIC)}`);
     const pago = metodoPago();
     if (pago) {
       const pagaCon = pago === "efectivo" ? montoEfectivo() : null;
@@ -288,6 +289,8 @@
           p_telefono: $("#f-tel").value.trim(),
           p_pago: metodoPago(),
           p_paga_con: metodoPago() === "efectivo" ? montoEfectivo() : null,
+          p_lat: expres && UBIC ? UBIC.lat : null,
+          p_lng: expres && UBIC ? UBIC.lng : null,
         }),
       });
       if (!res.ok) return null;
@@ -308,6 +311,10 @@
       toast("Escribí tu número de WhatsApp (8 dígitos)"); return;
     }
     $("#f-tel").removeAttribute("aria-invalid");
+    if ($("#e-expres").checked && !UBIC) {
+      $("#ubic-field").classList.add("falta"); $("#ubic-field").scrollIntoView({ block: "center" });
+      toast("Marcá tu ubicación de entrega"); return;
+    }
     if (!metodoPago()) {
       $("#pago").classList.add("falta"); $("#pago").scrollIntoView({ block: "center" });
       toast("Elegí cómo vas a pagar"); return;
@@ -338,6 +345,7 @@
   form.addEventListener("input", () => {
     const expres = $("#e-expres").checked;
     $("#dir-field").hidden = !expres;
+    $("#ubic-field").hidden = !expres;
     $("#expres-note").hidden = !expres;
     // En exprés no hay tarjeta: el repartidor no lleva datáfono.
     $("#p-tarjeta-l").hidden = expres;
@@ -356,6 +364,86 @@
     if (typeof drawer.showModal === "function") drawer.showModal(); else drawer.setAttribute("open", "");
   });
   drawer.addEventListener("click", (e) => { if (e.target === drawer) drawer.close(); });
+
+  /* ---------- Ubicación de entrega (exprés) ---------- */
+  let UBIC = null;                                       // { lat, lng }
+  const enCR = (lat, lng) => lat >= 8 && lat <= 11.3 && lng >= -86 && lng <= -82.5;
+  const mapsLink = (u) => `https://www.google.com/maps?q=${u.lat.toFixed(6)},${u.lng.toFixed(6)}`;
+  function ponerUbicacion(lat, lng, aviso = "") {
+    UBIC = { lat, lng };
+    $("#ubic-btns").hidden = true; $("#ubic-ok").hidden = false;
+    $("#ubic-ver").href = mapsLink(UBIC);
+    $("#ubic-msg").textContent = aviso;
+    $("#ubic-field").classList.remove("falta");
+    render();
+  }
+  $("#ubic-cambiar").addEventListener("click", () => { $("#ubic-btns").hidden = false; $("#ubic-ok").hidden = true; $("#ubic-msg").textContent = ""; });
+  function pedirGPS() {
+    return new Promise((ok, mal) => {
+      if (!("geolocation" in navigator)) return mal(new Error("sin-gps"));
+      navigator.geolocation.getCurrentPosition(ok, mal, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    });
+  }
+  $("#ubic-gps").addEventListener("click", async () => {
+    const b = $("#ubic-gps"); b.disabled = true; $("#ubic-msg").textContent = "Buscando tu ubicación…";
+    try {
+      const { coords: c } = await pedirGPS();
+      if (!enCR(c.latitude, c.longitude)) { $("#ubic-msg").textContent = "Tu ubicación no parece estar en Costa Rica. Elegí el punto en el mapa."; return; }
+      ponerUbicacion(c.latitude, c.longitude, c.accuracy > 150
+        ? `La ubicación es aproximada (±${Math.round(c.accuracy)} m). Si no es exacta, tocá "Cambiar" y elegí el punto en el mapa.`
+        : "Si no estás en el lugar de entrega, tocá \"Cambiar\" y elegí el punto en el mapa.");
+    } catch (e) {
+      $("#ubic-msg").textContent = e && e.code === 1
+        ? "No diste permiso para usar tu ubicación. Elegí el punto en el mapa."
+        : "No pudimos obtener tu ubicación. Elegí el punto en el mapa.";
+    } finally { b.disabled = false; }
+  });
+
+  // Mapa (Leaflet + OpenStreetMap). Se carga solo cuando alguien lo abre.
+  const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+  let cargaLeaflet = null, MAPA = null;
+  function cargarLeaflet() {
+    if (window.L) return Promise.resolve();
+    if (cargaLeaflet) return cargaLeaflet;
+    cargaLeaflet = new Promise((ok, mal) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = LEAFLET + "leaflet.min.css"; css.crossOrigin = "anonymous";
+      css.integrity = "sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb";
+      document.head.appendChild(css);
+      const js = document.createElement("script");
+      js.src = LEAFLET + "leaflet.min.js"; js.crossOrigin = "anonymous";
+      js.integrity = "sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO";
+      js.onload = ok; js.onerror = () => { cargaLeaflet = null; mal(new Error("leaflet")); };
+      document.head.appendChild(js);
+    });
+    return cargaLeaflet;
+  }
+  const mapa = $("#mapa");
+  $("#ubic-mapa").addEventListener("click", async () => {
+    mapa.showModal(); $("#mapa-cargando").hidden = false; $("#mapa-cargando").textContent = "Cargando el mapa…";
+    try { await cargarLeaflet(); } catch { $("#mapa-cargando").textContent = "No se pudo cargar el mapa. Revisá tu conexión e intentá de nuevo."; return; }
+    $("#mapa-cargando").hidden = true;
+    const centro = UBIC ? [UBIC.lat, UBIC.lng] : [N.coords.lat, N.coords.lng];
+    if (!MAPA) {
+      MAPA = L.map("mapa-div", { zoomControl: true, attributionControl: true }).setView(centro, 17);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      }).addTo(MAPA);
+    } else MAPA.setView(centro, Math.max(MAPA.getZoom(), 16));
+    setTimeout(() => MAPA.invalidateSize(), 60);
+  });
+  $("#mapa-cerrar").addEventListener("click", () => mapa.close());
+  $("#mapa-gps").addEventListener("click", async () => {
+    try { const { coords: c } = await pedirGPS(); if (MAPA && enCR(c.latitude, c.longitude)) MAPA.setView([c.latitude, c.longitude], 18); }
+    catch { toast("No pudimos obtener tu ubicación. Mové el mapa a mano."); }
+  });
+  $("#mapa-ok").addEventListener("click", () => {
+    if (!MAPA) return;
+    const c = MAPA.getCenter();
+    if (!enCR(c.lat, c.lng)) { toast("Ese punto está fuera de Costa Rica"); return; }
+    ponerUbicacion(c.lat, c.lng, "");
+    mapa.close();
+  });
 
   /* ---------- Copiar número ---------- */
   $$("[data-copy]").forEach((b) => b.addEventListener("click", () => {

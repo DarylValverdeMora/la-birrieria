@@ -293,3 +293,6 @@ table.hist { width: 100%; border-collapse: collapse; min-width: 820px; }
 
 .pago-l { font-weight: 700; font-size: .95rem; }
 .pago-l b { color: var(--brasa); }
+
+.mapa-l { display: inline-flex; align-items: center; margin-top: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--tinta); color: var(--crema); font-weight: 700; font-size: .85rem; text-decoration: none; }
+.sin-ubic { color: #9B1C12 !important; font-weight: 700; }

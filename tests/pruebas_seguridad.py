@@ -54,10 +54,14 @@ T = [
  ("Cocina pone envío y cobra", "authenticated", COCINA, "update pedidos set ajuste=1000, metodo_pago='sinpe', pagado=true where estado='nuevo' returning 1", "ok"),
  ("Cocina usa expirar (permitido)", "authenticated", COCINA, "select expirar_sin_confirmar()", "ok"),
  ("Anónimo NO lee la IP de nadie", "anon", None, "select ip_cliente()", "deny"),
- ("Anónimo paga en efectivo con monto", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','recojo','','','88881234','efectivo',20000)", "ok"),
+ ("Anónimo paga en efectivo con monto (exprés)", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','x','','88881234','efectivo',20000,9.91,-83.69)", "ok"),
  ("Anónimo NO pide exprés con tarjeta", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','x','','88881234','tarjeta',null)", "deny"),
  ("Anónimo NO inventa método de pago", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','recojo','','','88881234','bitcoin',null)", "deny"),
  ("Anónimo NO pone monto sin efectivo", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','recojo','','','88881234','sinpe',5000)", "deny"),
+ ("Anónimo pide exprés con ubicación", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','Casa azul','','88881234','sinpe',null,9.9107,-83.6896)", "ok"),
+ ("Anónimo NO pide exprés sin ubicación", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','Casa azul','','88881234','sinpe',null,null,null)", "deny"),
+ ("Anónimo NO manda ubicación fuera de Costa Rica", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','x','','88881234','sinpe',null,40.7,-74.0)", "deny"),
+ ("Anónimo NO pide vuelto al recoger", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','recojo','','','88881234','efectivo',20000)", "deny"),
  ("Admin sin edita_menu NO edita menú", "authenticated", ADMIN, "select actualizar_menu('taquiza',1,true)", "deny"),
 ]
 fallos=0
