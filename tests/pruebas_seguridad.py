@@ -1,4 +1,6 @@
-# Pruebas de seguridad por rol. Uso: python3 sectest.py <socket_dir> <port>
+# Pruebas de seguridad por rol. Uso: python3 tests/pruebas_seguridad.py <socket_dir> <port>
+# Antes, en un Postgres vacío: tests/base_local.sql y luego los scripts de supabase/ en orden
+# (schema, etapa3, etapa3b, etapa4, seguridad, advisor, pago, ubicacion, comprobante).
 import subprocess, sys
 D, PORT = sys.argv[1], sys.argv[2]
 ADMIN, COCINA, INTRUSO = ('aaaaaaaa-0000-0000-0000-000000000001','aaaaaaaa-0000-0000-0000-000000000002','aaaaaaaa-0000-0000-0000-000000000003')
@@ -7,6 +9,11 @@ def run(role, uid, sql):
     r = subprocess.run(["psql","-h",D,"-p",PORT,"-U","postgres","-v","ON_ERROR_STOP=1","-qtAc",pre+sql],capture_output=True,text=True)
     return r.returncode==0, (r.stdout.strip() or r.stderr.strip().splitlines()[-1] if (r.stdout.strip() or r.stderr.strip()) else "")
 ITEM='[{"id":"taquiza","cantidad":1}]'
+COMP1, COMP2, COMP3 = (f"{n}1111111-1111-4111-8111-111111111111.jpg" for n in "123")
+def sinpe(comp, tel="88881234"):
+    return f"select numero from crear_pedido_web('{ITEM}','Ana','recojo','','','{tel}','sinpe',null,null,null,{comp})"
+def sube(nombre, bodega="comprobantes"):
+    return f"insert into storage.objects(bucket_id,name) values('{bodega}','{nombre}')"
 T = [
  # (descripción, rol, uid, sql, esperado)  esperado: "ok" | "deny" | "vacio"
  ("Anónimo lee el menú", "anon", None, "select count(*) from menu", "ok"),
@@ -58,11 +65,39 @@ T = [
  ("Anónimo NO pide exprés con tarjeta", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','x','','88881234','tarjeta',null)", "deny"),
  ("Anónimo NO inventa método de pago", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','recojo','','','88881234','bitcoin',null)", "deny"),
  ("Anónimo NO pone monto sin efectivo", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','recojo','','','88881234','sinpe',5000)", "deny"),
- ("Anónimo pide exprés con ubicación", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','Casa azul','','88881234','sinpe',null,9.9107,-83.6896)", "ok"),
- ("Anónimo NO pide exprés sin ubicación", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','Casa azul','','88881234','sinpe',null,null,null)", "deny"),
- ("Anónimo NO manda ubicación fuera de Costa Rica", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','x','','88881234','sinpe',null,40.7,-74.0)", "deny"),
+ ("Anónimo pide exprés con ubicación", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','Casa azul','','88881234','efectivo',null,9.9107,-83.6896)", "ok"),
+ ("Anónimo NO pide exprés sin ubicación", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','Casa azul','','88881234','efectivo',null,null,null)", "deny"),
+ ("Anónimo NO manda ubicación fuera de Costa Rica", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','expres','x','','88881234','efectivo',null,40.7,-74.0)", "deny"),
  ("Anónimo NO pide vuelto al recoger", "anon", None, "select numero from crear_pedido_web('[{\"id\":\"taquiza\",\"cantidad\":1}]','A','recojo','','','88881234','efectivo',20000)", "deny"),
  ("Admin sin edita_menu NO edita menú", "authenticated", ADMIN, "select actualizar_menu('taquiza',1,true)", "deny"),
+ # Comprobante de SINPE
+ ("Anónimo NO paga con SINPE sin comprobante", "anon", None, sinpe("null"), "deny"),
+ ("Anónimo NO usa un comprobante que no subió", "anon", None, sinpe(f"'{COMP3}'"), "deny"),
+ ("Anónimo sube su comprobante", "anon", None, sube(COMP1), "ok"),
+ ("Anónimo NO sube con nombre inventado", "anon", None, sube("../hola.jpg"), "deny"),
+ ("Anónimo NO sube a otra bodega", "anon", None, sube(COMP3, "otra"), "deny"),
+ ("Anónimo NO ve comprobantes", "anon", None, "select count(*) from storage.objects", "vacio"),
+ ("Anónimo NO borra comprobantes", "anon", None, "delete from storage.objects returning 1", "vacio"),
+ ("Anónimo paga con SINPE y comprobante", "anon", None, sinpe(f"'{COMP1}'"), "ok"),
+ ("Reintento del mismo pedido devuelve el mismo número", "anon", None, sinpe(f"'{COMP1}'"), "ok"),
+ ("Anónimo NO reusa el comprobante de otro", "anon", None, sinpe(f"'{COMP1}'", "87654321"), "deny"),
+ ("Anónimo NO manda comprobante pagando en efectivo", "anon", None, sinpe(f"'{COMP1}'").replace("'sinpe'","'efectivo'"), "deny"),
+ ("Anónimo NO verifica comprobantes", "anon", None, f"select revisar_comprobante((select '{INTRUSO}'::uuid), true)", "deny"),
+ ("Anónimo NO lista vencidos", "anon", None, "select comprobantes_vencidos()", "deny"),
+ ("Intruso registrado NO ve comprobantes", "authenticated", INTRUSO, "select count(*) from storage.objects", "vacio"),
+ ("Intruso registrado NO verifica", "authenticated", INTRUSO, f"select revisar_comprobante('{INTRUSO}', true)", "deny"),
+ ("Cocina ve el comprobante", "authenticated", COCINA, f"select 1/count(*) from storage.objects where name='{COMP1}'", "ok"),
+ ("Cocina NO cambia el estado directo (queda registro de quién)", "authenticated", COCINA, "update pedidos set comprobante_estado='verificado' returning 1", "deny"),
+ ("Cocina NO borra un comprobante en uso", "authenticated", COCINA, f"delete from storage.objects where name='{COMP1}' returning 1", "vacio"),
+ ("El pedido guarda monto, y hay uno solo", "authenticated", COCINA, f"select 1/(case when count(*)=1 and min(comprobante_monto)=11000 and min(comprobante_estado)='pendiente' then 1 else 0 end) from pedidos where comprobante='{COMP1}'", "ok"),
+ ("Cocina verifica el comprobante", "authenticated", COCINA, f"select revisar_comprobante((select id from pedidos where comprobante='{COMP1}'), true)", "ok"),
+ ("Queda quién lo verificó", "authenticated", COCINA, f"select 1/count(*) from pedidos where comprobante_estado='verificado' and comprobante_por='{COCINA}' and comprobante_revisado is not null", "ok"),
+ # Limpieza (el dueño de la base envejece los datos)
+ ("Preparar datos viejos", "postgres", None, f"insert into storage.objects(bucket_id,name,created_at) values('comprobantes','{COMP2}',now()-interval '2 days'); update pedidos set creado=now()-interval '40 minutes', estado='por_confirmar' where comprobante='{COMP1}'", "ok"),
+ ("Un pedido con comprobante no se archiva solo", "authenticated", COCINA, f"select expirar_sin_confirmar(); select 1/count(*) from pedidos where comprobante='{COMP1}' and estado='por_confirmar'", "ok"),
+ ("Cocina borra un comprobante sin pedido", "authenticated", COCINA, "select 1/count(*) from comprobantes_vencidos(); delete from storage.objects where name in (select comprobantes_vencidos())", "ok"),
+ ("Pasar 91 días", "postgres", None, f"update pedidos set creado=now()-interval '91 days' where comprobante='{COMP1}'; update storage.objects set created_at=now()-interval '91 days'", "ok"),
+ ("A los 90 días el comprobante queda para borrar", "authenticated", COCINA, "select expirar_sin_confirmar(); select 1/count(*) from comprobantes_vencidos()", "ok"),
 ]
 fallos=0
 for desc, role, uid, sql, exp in T:

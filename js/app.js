@@ -230,7 +230,8 @@
     const pago = metodoPago();
     if (pago) {
       const pagaCon = pago === "efectivo" ? montoEfectivo() : null;
-      out.push(`Pago: ${PAGO_TXT[pago]}${pagaCon ? ` (pago con ${crc(pagaCon)})` : ""}`);
+      const conComp = pago === "sinpe" && numero ? " (ya adjunté el comprobante en la página)" : "";
+      out.push(`Pago: ${PAGO_TXT[pago]}${pagaCon ? ` (pago con ${crc(pagaCon)})` : ""}${conComp}`);
     }
     if (nota) out.push(`Nota: ${nota}`);
     return out.join("\n");
@@ -254,6 +255,7 @@
       </li>`).join("");
     $("#empty").hidden = n > 0;
     $("#total").textContent = crc(total());
+    pintarDatosSinpe();
     const send = $("#send");
     if (n > 0 && !PAUSA) { send.href = waLink(message()); send.removeAttribute("aria-disabled"); send.tabIndex = 0; }
     else { send.href = "#"; send.setAttribute("aria-disabled", "true"); send.tabIndex = -1; }
@@ -269,8 +271,95 @@
     save(); render();
   });
 
+  /* ---------- Comprobante de SINPE Móvil ---------- */
+  const COMP_MAX = 2 * 1024 * 1024;                      // mismo tope que la bodega en Supabase
+  const COMP_AYUDA = "Foto, captura de pantalla o PDF. Solo lo ve el personal del local.";
+  const COMP_EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
+  let COMP = null;                                       // { blob, ext, subido, pedido }
+  let leyendoComp = 0;                                   // descarta lecturas viejas si cambian el archivo rápido
+
+  function pintarDatosSinpe() {
+    const { numero, titular } = N.sinpe || {};
+    const monto = `<strong>${crc(total())}</strong>`;
+    $("#comp-datos").innerHTML = (numero
+      ? `Hacé el SINPE por ${monto} al <strong>${esc(numero)}</strong>${titular ? ` (${esc(titular)})` : ""} y adjuntá el comprobante.`
+      : `Hacé el SINPE por ${monto} y adjuntá el comprobante. ¿No tenés el número? <a href="${waLink(`Hola ${N.nombre}, ¿a qué número les hago el SINPE?`)}" target="_blank" rel="noopener">Pedilo por WhatsApp</a>.`)
+      + ($("#e-expres").checked ? " El costo del exprés va aparte: te lo confirmamos por WhatsApp." : "");
+  }
+  function errorComp(msg) {
+    $("#comp-field").classList.toggle("falta", !!msg);
+    $("#f-comp").toggleAttribute("aria-invalid", !!msg);
+    $("#comp-msg").textContent = msg || COMP_AYUDA;
+  }
+  function limpiarComp() {
+    leyendoComp++; COMP = null; $("#f-comp").value = "";
+    $("#comp-ok").hidden = true; $("#comp-btn").hidden = false;
+    $("#comp-img").hidden = true; $("#comp-img").removeAttribute("src");
+    errorComp("");
+  }
+  // Las fotos se achican antes de subirlas: gastan menos datos y pierden la ubicación que guarda la cámara.
+  async function achicar(file) {
+    const bmp = await createImageBitmap(file);
+    const lienzo = (max, fondo) => {
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+      const x = c.getContext("2d"); x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+      return c;
+    };
+    const blob = await new Promise((ok) => lienzo(2000, "#fff").toBlob(ok, "image/jpeg", 0.85));
+    const mini = lienzo(240, "#fff").toDataURL("image/jpeg", 0.8);
+    bmp.close();
+    if (!blob) throw new Error("imagen");
+    return { blob, mini };
+  }
+  $("#f-comp").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;                                   // canceló: se queda el que ya tenía
+    limpiarComp();
+    const turno = leyendoComp;
+    let blob = file, mini = "";
+    if (file.type !== "application/pdf") {
+      $("#comp-msg").textContent = "Preparando la imagen…";
+      try { ({ blob, mini } = await achicar(file)); }
+      catch { if (turno === leyendoComp) errorComp("No pudimos leer ese archivo. Adjuntá una captura de pantalla o un PDF."); return; }
+      if (turno !== leyendoComp) return;
+    }
+    if (blob.size > COMP_MAX) { errorComp("Ese archivo pesa más de 2 MB. Adjuntá una captura de pantalla del comprobante."); return; }
+    COMP = { blob, ext: COMP_EXT[blob.type] };
+    if (mini) { $("#comp-img").src = mini; $("#comp-img").hidden = false; }
+    $("#comp-nombre").textContent = file.name;
+    $("#comp-ok").hidden = false; $("#comp-btn").hidden = true;
+    errorComp("");
+    $("#send-error").hidden = true;
+  });
+  const uuid = () => {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + x.toString(16).padStart(2, "0")).join("");
+  };
+  // Devuelve el nombre del archivo. Si reintentan el mismo pedido, no se sube otra vez.
+  async function subirComprobante() {
+    const pedido = JSON.stringify(cart);
+    if (COMP.subido && COMP.pedido === pedido) return COMP.subido;
+    const nombre = `${uuid()}.${COMP.ext}`;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 45000);
+    try {
+      const res = await fetch(`${SB.url}/storage/v1/object/comprobantes/${nombre}`, {
+        method: "POST", signal: ctrl.signal, body: COMP.blob,
+        headers: { apikey: SB.key, Authorization: `Bearer ${SB.key}`, "Content-Type": COMP.blob.type, "x-upsert": "false" },
+      });
+      if (!res.ok) throw new Error("subida " + res.status);
+    } finally { clearTimeout(t); }
+    COMP.subido = nombre; COMP.pedido = pedido;
+    return nombre;
+  }
+
   /* ---------- Enviar: guardar en la base y abrir WhatsApp ---------- */
-  async function guardarPedido() {
+  let motivoRechazo = "";                                // lo que respondió la base si no aceptó el pedido
+  async function guardarPedido(comprobante = null) {
+    motivoRechazo = "";
     if (!SB || !SB.url || !SB.key) return null;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 6000);
@@ -291,9 +380,14 @@
           p_paga_con: metodoPago() === "efectivo" ? montoEfectivo() : null,
           p_lat: expres && UBIC ? UBIC.lat : null,
           p_lng: expres && UBIC ? UBIC.lng : null,
+          ...(comprobante ? { p_comprobante: comprobante } : {}),
         }),
       });
-      if (!res.ok) return null;
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        if (err.code === "P0001") motivoRechazo = err.message;   // mensajes escritos por nosotros en la función
+        return null;
+      }
       const data = await res.json();
       return (Array.isArray(data) ? data[0] : data)?.numero ?? null;
     } catch { return null; } finally { clearTimeout(t); }
@@ -319,6 +413,12 @@
       $("#pago").classList.add("falta"); $("#pago").scrollIntoView({ block: "center" });
       toast("Elegí cómo vas a pagar"); return;
     }
+    const sinpe = metodoPago() === "sinpe";
+    if (sinpe && !COMP) {
+      errorComp("Adjuntá el comprobante del SINPE para enviar el pedido."); $("#comp-field").scrollIntoView({ block: "center" });
+      $("#f-comp").focus({ preventScroll: true });
+      toast("Falta el comprobante del SINPE"); return;
+    }
     if (!$("#f-priv").checked) {
       $("#f-priv").closest(".check").classList.add("falta"); $("#f-priv").focus();
       toast("Marcá que aceptás el aviso de privacidad"); return;
@@ -326,17 +426,33 @@
     $("#f-priv").closest(".check").classList.remove("falta");
     try { localStorage.setItem("lb-cliente", JSON.stringify({ n: $("#f-nombre").value.trim(), t: $("#f-tel").value.trim() })); } catch {}
     enviando = true;
+    $("#send-error").hidden = true;
     const send = $("#send"); const txt = send.textContent;
     send.textContent = "Registrando pedido…"; send.setAttribute("aria-busy", "true");
     // La ventana se abre dentro del clic para que el navegador no la bloquee.
     let w = null; try { w = window.open("", "_blank"); } catch {}
-    const numero = await guardarPedido();
+    let numero = null;
+    if (sinpe) {
+      if (w) try { w.document.title = "Enviando tu pedido"; w.document.body.textContent = "Enviando tu comprobante… Ya casi se abre WhatsApp."; } catch {}
+      let subido = false;
+      try { const nombre = await subirComprobante(); subido = true; numero = await guardarPedido(nombre); } catch {}
+      // Con SINPE no se sigue sin registrar el pedido: el local no vería el comprobante.
+      if (!numero) {
+        try { if (w && !w.closed) w.close(); } catch {}
+        send.textContent = txt; send.removeAttribute("aria-busy"); enviando = false;
+        if (COMP && /comprobante/i.test(motivoRechazo)) COMP.subido = null;
+        const err = $("#send-error");
+        err.innerHTML = `${esc(motivoRechazo || `${subido ? "No pudimos registrar tu pedido." : "No pudimos subir tu comprobante."} Revisá tu conexión e intentá de nuevo.`)} Si ya pagaste y sigue sin funcionar, <a href="${waLink(message(null))}" target="_blank" rel="noopener">mandanos el pedido por WhatsApp</a> y adjuntá ahí el comprobante.`;
+        err.hidden = false; err.scrollIntoView({ block: "center" });
+        return;
+      }
+    } else numero = await guardarPedido();
     const url = waLink(message(numero));
     if (w && !w.closed) { try { w.opener = null; w.location.href = url; } catch { location.href = url; } }
     else location.href = url;
     send.textContent = txt; send.removeAttribute("aria-busy"); enviando = false;
     if (numero) {
-      cart = {}; save(); render(); drawer.close();
+      cart = {}; save(); limpiarComp(); render(); drawer.close();
       toast(`Pedido #${numero} registrado`);
     }
   });
@@ -352,6 +468,7 @@
     $("#p-tarjeta-nota").hidden = !expres;
     if (expres && $("#p-tarjeta").checked) $("#p-tarjeta").checked = false;
     $("#paga-con-field").hidden = !(expres && metodoPago() === "efectivo");
+    $("#comp-field").hidden = metodoPago() !== "sinpe";
     if (metodoPago()) $("#pago").classList.remove("falta");
     render();
   });

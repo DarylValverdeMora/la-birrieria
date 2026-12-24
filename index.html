@@ -238,6 +238,21 @@
       <label id="p-tarjeta-l"><input type="radio" name="pago" id="p-tarjeta" value="tarjeta"> Tarjeta</label>
     </fieldset>
     <p class="fine" id="p-tarjeta-nota" hidden>En servicio exprés se paga en efectivo o SINPE.</p>
+    <div class="ubic comp" id="comp-field" role="group" aria-labelledby="comp-t" hidden>
+      <p class="ubic-t" id="comp-t">Comprobante de SINPE <span class="opc">(obligatorio)</span></p>
+      <p id="comp-datos"></p>
+      <input class="comp-file" id="f-comp" type="file" accept="image/*,application/pdf" aria-labelledby="comp-t" aria-describedby="comp-msg">
+      <label class="btn-ubic comp-btn" for="f-comp" id="comp-btn">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>
+        Adjuntar comprobante
+      </label>
+      <div class="comp-ok" id="comp-ok" hidden>
+        <img id="comp-img" alt="Vista previa de tu comprobante" hidden>
+        <span id="comp-nombre"></span>
+        <label class="comp-cambiar" for="f-comp">Cambiar</label>
+      </div>
+      <p class="fine" id="comp-msg" role="status">Foto, captura de pantalla o PDF. Solo lo ve el personal del local.</p>
+    </div>
     <label class="field" id="paga-con-field" hidden>¿Con cuánto vas a pagar? <span class="opc">(opcional, para que el repartidor lleve el vuelto)</span>
       <input id="f-paga-con" type="number" inputmode="numeric" min="0" step="500" placeholder="Ej. 10000">
     </label>
@@ -270,8 +285,9 @@
     <p class="fine" id="expres-note" hidden></p>
 
     <label class="check"><input type="checkbox" id="f-priv"> <span>Leí y acepto el <a href="privacidad" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
+    <p class="envio-error" id="send-error" role="alert" hidden></p>
     <a class="btn btn-fire btn-block" id="send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
-    <p class="fine">Usamos tu nombre, teléfono, dirección, ubicación y nota solo para preparar, confirmar y entregar este pedido.</p>
+    <p class="fine">Usamos tu nombre, teléfono, dirección, ubicación, nota y comprobante solo para preparar, confirmar y entregar este pedido.</p>
     <p class="fine">Se abre WhatsApp con tu pedido escrito. El local te confirma el total y el tiempo de entrega. ¿No abre? Escribí al <strong data-tel>7151-2453</strong>.</p>
     <button class="link" type="button" id="clear">Vaciar pedido</button>
   </form>

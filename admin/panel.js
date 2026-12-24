@@ -48,7 +48,7 @@
     S.perfil = perfil;
     $("#who").textContent = `${perfil.nombre || session.user.email} · ${perfil.rol === "admin" ? "Administrador" : "Cocina"}`;
     show("#app");
-    if (perfil.rol === "admin" || perfil.edita_menu) iniciarDueño();
+    iniciarVistas();
     cargarMenu();
     await cargar();
     escuchar();
@@ -71,14 +71,14 @@
   /* ---------- Datos ---------- */
   let ultimaLimpieza = 0;
   async function cargar() {
-    if (Date.now() - ultimaLimpieza > 60000) { ultimaLimpieza = Date.now(); await sb.rpc("expirar_sin_confirmar"); }
+    if (Date.now() - ultimaLimpieza > 60000) { ultimaLimpieza = Date.now(); await sb.rpc("expirar_sin_confirmar"); borrarComprobantesVencidos(); }
     const { data, error } = await sb.from("pedidos")
-      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, metodo_pago, paga_con, lat, lng, pedido_items(nombre, variante, cantidad, nota, precio)")
+      .select("id, numero, creado, origen, estado, entrega, cliente, telefono, direccion, nota, subtotal, ajuste, total, metodo_pago, paga_con, lat, lng, comprobante, comprobante_estado, comprobante_monto, comprobante_revisado, pedido_items(nombre, variante, cantidad, nota, precio)")
       .in("estado", ["por_confirmar", "nuevo", "preparando", "listo"])
       .order("creado", { ascending: true });
     if (error) {
       console.error("Pedidos:", error);
-      toast(error.code === "42703" ? "Falta actualizar la base de datos (correr etapa3b.sql)." : "No se pudieron cargar los pedidos. Revisá la conexión.");
+      toast(error.code === "42703" ? "Falta actualizar la base de datos (correr comprobante.sql)." : "No se pudieron cargar los pedidos. Revisá la conexión.");
       render(); return;
     }
     const nuevos = data.filter((p) => !S.conocidos.has(p.id));
@@ -97,7 +97,7 @@
   let canal, tCarga;
   function escuchar() {
     if (canal) return;
-    const recargar = () => { clearTimeout(tCarga); tCarga = setTimeout(cargar, 300); };
+    const recargar = () => { clearTimeout(tCarga); tCarga = setTimeout(() => { cargar(); if (vista === "comprobantes") verComprobantes(); }, 300); };
     canal = sb.channel("pedidos-cocina")
       .on("postgres_changes", { event: "*", schema: "public", table: "pedidos" }, recargar)
       .on("postgres_changes", { event: "*", schema: "public", table: "pedido_items" }, recargar)
@@ -133,12 +133,21 @@
   }
 
   function waCliente(p) {
-    const txt = p.estado === "por_confirmar"
+    const txt = p.comprobante_estado === "rechazado"
+      ? `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria. No pudimos verificar el SINPE de tu pedido #${p.numero} por ${crc(p.comprobante_monto)}. ¿Nos mandás el comprobante por acá?`
+      : p.estado === "por_confirmar"
       ? `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria. ¿Confirmás tu pedido #${p.numero} por ${crc(p.total)}?`
       : p.estado === "listo"
         ? `Hola${p.cliente ? " " + p.cliente : ""}, tu pedido #${p.numero} de La Birrieria ya está listo.`
         : `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria sobre tu pedido #${p.numero}.`;
     return `https://wa.me/506${p.telefono}?text=${encodeURIComponent(txt)}`;
+  }
+  const COMP_TXT = { pendiente: "Comprobante sin revisar", verificado: "SINPE verificado", rechazado: "SINPE rechazado" };
+  const faltaVerificar = (p) => !!p.comprobante && p.comprobante_estado !== "verificado";
+  function bloqueComprobante(p) {
+    if (!p.comprobante) return "";
+    return `<div class="comp-l comp-${p.comprobante_estado}"><span>${COMP_TXT[p.comprobante_estado] || ""}</span>
+      <button class="btn-comp" type="button" data-comp="${p.id}" aria-label="${p.comprobante_estado === "pendiente" ? "Revisar" : "Ver"} el comprobante del pedido ${p.numero}">${p.comprobante_estado === "pendiente" ? "Revisar" : "Ver"}</button></div>`;
   }
   function tarjeta(p) {
     const o = ORIGEN[p.origen] || ORIGEN.web;
@@ -154,13 +163,14 @@
       <div class="card-top"><span class="card-num">#${p.numero}</span><span class="chip">${o.t}</span><span class="age" data-t="${p.creado}"></span></div>
       <p class="card-who">${quien}</p>
       <ul class="items">${items || "<li><span>Sin productos</span></li>"}</ul>
-      ${p.estado === "por_confirmar" ? (minutos(p.creado) >= 10
+      ${p.estado === "por_confirmar" && !(p.comprobante && p.comprobante_estado !== "rechazado") ? (minutos(p.creado) >= 10
         ? `<p class="aviso">⚠️ Sin mensaje de WhatsApp todavía · se archiva sola a los 30 min</p>`
         : `<p class="aviso espera">⏳ Esperando el mensaje de WhatsApp</p>`) : ""}
       ${p.telefono
         ? `<p class="tel">📞 <span>${esc(p.telefono.replace(/(\d{4})(\d{4})/, "$1 $2"))}</span><a class="wa" href="${waCliente(p)}" target="_blank" rel="noopener" aria-label="Escribirle por WhatsApp al ${esc(p.telefono)}">Escribirle</a></p>`
         : p.origen === "web" ? `<p class="tel sin">📞 <span>Sin teléfono</span></p>` : ""}
       ${p.metodo_pago ? `<p class="pago-l">${{ efectivo: "💵 Efectivo", sinpe: "📱 SINPE", tarjeta: "💳 Tarjeta" }[p.metodo_pago] || ""}${p.metodo_pago === "efectivo" && p.paga_con ? ` · paga con ${crc(p.paga_con)}${p.paga_con >= p.total ? ` · vuelto <b>${crc(p.paga_con - p.total)}</b>` : ` · <b>no alcanza</b>`}` : ""}</p>` : ""}
+      ${bloqueComprobante(p)}
       ${p.nota ? `<p class="note">📝 ${esc(p.nota)}</p>` : ""}
       <div class="card-total"><span>Total</span><strong>${crc(p.total)}</strong></div>
       <div class="card-actions">
@@ -198,11 +208,16 @@
     if (!b) return;
     if (b.dataset.add) { const pa = S.pedidos.find((x) => x.id === b.dataset.add); if (pa) abrirSheet(pa); return; }
     if (b.dataset.print) { const pp = S.pedidos.find((x) => x.id === b.dataset.print); if (pp) imprimir(pp); return; }
+    if (b.dataset.comp) { const pc = S.pedidos.find((x) => x.id === b.dataset.comp); if (pc) abrirComprobante(pc); return; }
     const id = b.dataset.next || b.dataset.back || b.dataset.noconf;
     const p = S.pedidos.find((x) => x.id === id);
     if (!p) return;
     if (b.dataset.back) return cambiarEstado(id, ANTERIOR[p.estado]);
     if (b.dataset.noconf) return cambiarEstado(id, "no_confirmado");
+    // Un pedido con SINPE no pasa a cocina ni se entrega sin verificar el pago.
+    if (faltaVerificar(p) && (p.estado === "por_confirmar" || p.estado === "listo")) {
+      toast("Verificá el SINPE antes de seguir"); return abrirComprobante(p);
+    }
     if (p.estado === "listo") return abrirPago(p);
     if (p.estado === "por_confirmar" && p.entrega === "expres") return abrirEnvio(p);
     // Se imprime en el mismo toque (antes de esperar a la base): Safari y iPhone bloquean
@@ -283,12 +298,71 @@
     cargar();
   });
 
+  /* ---------- Comprobante de SINPE ---------- */
+  let revisando = null;
+  async function abrirComprobante(p) {
+    revisando = p;
+    const abierto = p.comprobante_estado === "pendiente" || ["por_confirmar", "nuevo", "preparando", "listo"].includes(p.estado);
+    $("#comp-title").textContent = `Comprobante del pedido #${p.numero}`;
+    $("#comp-monto").textContent = crc(p.comprobante_monto);
+    $("#comp-estado").textContent = p.comprobante_estado === "pendiente" ? "" : `${COMP_TXT[p.comprobante_estado]}${p.comprobante_revisado
+      ? " · " + new Date(p.comprobante_revisado).toLocaleString("es-CR", { timeZone: "America/Costa_Rica", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : ""}`;
+    $("#comp-error").hidden = true;
+    $("#comp-acc").hidden = !abierto; $("#comp-ayuda").hidden = !abierto;
+    $("#comp-si").hidden = p.comprobante_estado === "verificado";
+    $("#comp-no").hidden = p.comprobante_estado === "rechazado";
+    const ver = $("#comp-ver");
+    ver.innerHTML = `<p class="muted">Cargando el comprobante…</p>`;
+    if (!$("#comp").open) $("#comp").showModal();
+    // Enlace temporal: el archivo es privado y el enlace deja de servir a los 5 minutos.
+    const { data, error } = await sb.storage.from("comprobantes").createSignedUrl(p.comprobante, 300);
+    if (revisando !== p) return;                         // ya abrieron otro
+    if (error || !data?.signedUrl) {
+      console.error("Comprobante:", error);
+      ver.innerHTML = `<p class="error">No se pudo abrir el comprobante. Revisá la conexión y volvé a abrirlo.</p>`; return;
+    }
+    const url = esc(data.signedUrl);
+    ver.innerHTML = p.comprobante.endsWith(".pdf")
+      ? `<a class="btn btn-ghost" href="${url}" target="_blank" rel="noopener">Abrir el PDF</a>`
+      : `<a href="${url}" target="_blank" rel="noopener" aria-label="Abrir el comprobante en grande"><img src="${url}" alt="Comprobante de SINPE del pedido ${p.numero}"></a>`;
+  }
+  async function revisarComprobante(ok) {
+    const p = revisando; if (!p) return;
+    const botones = [$("#comp-si"), $("#comp-no")];
+    botones.forEach((b) => (b.disabled = true));
+    const { error } = await sb.rpc("revisar_comprobante", { p_pedido: p.id, p_ok: ok });
+    botones.forEach((b) => (b.disabled = false));
+    if (error) { $("#comp-error").textContent = "No se guardó la revisión. Revisá la conexión e intentá de nuevo."; $("#comp-error").hidden = false; return; }
+    const cambios = { comprobante_estado: ok ? "verificado" : "rechazado", comprobante_revisado: new Date().toISOString() };
+    Object.assign(p, cambios);
+    const vivo = S.pedidos.find((x) => x.id === p.id); if (vivo) Object.assign(vivo, cambios);
+    $("#comp").close(); render();
+    if (vista === "comprobantes") verComprobantes();
+    toast(ok ? `SINPE del pedido #${p.numero} verificado` : `SINPE del pedido #${p.numero} rechazado. Escribile al cliente.`);
+  }
+  $("#comp-si").addEventListener("click", () => revisarComprobante(true));
+  $("#comp-no").addEventListener("click", () => revisarComprobante(false));
+  $("#comp-cerrar").addEventListener("click", () => $("#comp").close());
+  $("#comp").addEventListener("close", () => { revisando = null; $("#comp-ver").innerHTML = ""; });
+
+  // Archivos sin pedido (más de un día) o de pedidos con más de 90 días.
+  async function borrarComprobantesVencidos() {
+    const { data, error } = await sb.rpc("comprobantes_vencidos");
+    if (error || !data?.length) return;
+    const r = await sb.storage.from("comprobantes").remove(data);
+    if (r.error) console.error("Limpieza de comprobantes:", r.error);
+  }
+
   /* ---------- Entregar y cobrar ---------- */
   let pagando = null;
   function abrirPago(p) {
     pagando = p;
     $("#pay-title").textContent = `Entregar pedido #${p.numero}`;
-    $("#pay-total").textContent = `Total a cobrar: ${crc(p.total)}`;
+    const pagado = p.comprobante_estado === "verificado" ? p.comprobante_monto || 0 : 0;
+    const falta = p.total - pagado;
+    $("#pay-total").textContent = !pagado ? `Total a cobrar: ${crc(p.total)}`
+      : falta > 0 ? `Ya pagó ${crc(pagado)} por SINPE. Falta cobrar ${crc(falta)}.`
+      : `Ya pagó ${crc(pagado)} por SINPE. No hay que cobrar nada más.`;
     const m = $(`#pay-form input[value="${p.metodo_pago || "efectivo"}"]`); if (m) m.checked = true;
     $("#pay").showModal();
   }
@@ -364,7 +438,8 @@
   const PAGO_TXT = { efectivo: "Efectivo", sinpe: "SINPE", tarjeta: "Tarjeta", sin_marcar: "Sin marcar" };
   let vista = "pedidos";
 
-  function iniciarDueño() {
+  // Cocina ve Pedidos y Comprobantes; el resto depende del permiso.
+  function iniciarVistas() {
     const admin = S.perfil.rol === "admin";
     $("#views").hidden = false;
     $$('[data-view="resumen"], [data-view="historial"], [data-view="usuarios"]').forEach((b) => (b.hidden = !admin));
@@ -376,7 +451,8 @@
     const b = e.target.closest("[data-view]"); if (!b) return;
     vista = b.dataset.view;
     $$("#views [data-view]").forEach((x) => x.toggleAttribute("aria-current", x === b));
-    ["pedidos", "resumen", "historial", "menu", "usuarios"].forEach((v) => ($("#v-" + v).hidden = v !== vista));
+    ["pedidos", "comprobantes", "resumen", "historial", "menu", "usuarios"].forEach((v) => ($("#v-" + v).hidden = v !== vista));
+    if (vista === "comprobantes") { compLimite = COMP_PAGINA; verComprobantes(); }
     if (vista === "resumen") verResumen();
     if (vista === "historial") verHistorial();
     if (vista === "menu") verMenu();
@@ -437,13 +513,76 @@
   $("#r-ref").addEventListener("click", verResumen);
   $("#r-dia").addEventListener("change", verResumen);
 
+  // Comprobantes de SINPE
+  const COMP_PAGINA = 40;
+  let compLimite = COMP_PAGINA, COMPS = [], tComp, pedidaComp = 0;
+  async function verComprobantes() {
+    const turno = ++pedidaComp;
+    if (!COMPS.length) $("#c-list").innerHTML = `<p class="muted">Cargando…</p>`;
+    let q = sb.from("pedidos")
+      .select("id, numero, creado, estado, cliente, telefono, total, comprobante, comprobante_estado, comprobante_monto, comprobante_revisado")
+      .not("comprobante", "is", null).order("creado", { ascending: false }).limit(compLimite + 1);
+    const est = $("#c-estado").value, dia = $("#c-dia").value;
+    const t = $("#c-q").value.replace(/[^\p{L}\p{N} ]/gu, "").trim();       // sin signos: van dentro del filtro
+    if (est) q = q.eq("comprobante_estado", est);
+    if (dia) {
+      const desde = new Date(dia + "T00:00:00-06:00");
+      q = q.gte("creado", desde.toISOString()).lt("creado", new Date(desde.getTime() + 864e5).toISOString());
+    }
+    if (t) {
+      const filtros = [`cliente.ilike.*${t}*`], num = t.replace(/\s/g, "");
+      if (/^\d+$/.test(num)) { filtros.push(`telefono.ilike.*${num}*`); if (num.length < 10) filtros.push(`numero.eq.${num}`); }
+      q = q.or(filtros.join(","));
+    }
+    const { data, error } = await q;
+    if (turno !== pedidaComp) return;
+    $("#c-mas").hidden = true;
+    if (error) {
+      console.error("Comprobantes:", error);
+      COMPS = []; $("#c-list").innerHTML = `<p class="error">No se pudieron cargar los comprobantes. Revisá la conexión y volvé a entrar a esta sección.</p>`; return;
+    }
+    COMPS = data.slice(0, compLimite);
+    // Miniaturas con enlaces temporales; los PDF no llevan.
+    const fotos = COMPS.filter((p) => !p.comprobante.endsWith(".pdf")).map((p) => p.comprobante);
+    const enlaces = {};
+    if (fotos.length) {
+      const r = await sb.storage.from("comprobantes").createSignedUrls(fotos, 600);
+      (r.data || []).forEach((x) => { if (x.signedUrl) enlaces[x.path] = x.signedUrl; });
+      if (turno !== pedidaComp) return;
+    }
+    $("#c-mas").hidden = data.length <= compLimite;
+    const hora = (iso) => new Date(iso).toLocaleString("es-CR", { timeZone: "America/Costa_Rica", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    $("#c-list").innerHTML = COMPS.map((p) => `
+      <button class="c-row" type="button" data-comp="${p.id}" aria-label="Ver el comprobante del pedido ${p.numero}, ${esc(p.cliente || "sin nombre")}">
+        <span class="c-mini">${enlaces[p.comprobante] ? `<img src="${esc(enlaces[p.comprobante])}" alt="" loading="lazy">` : p.comprobante.endsWith(".pdf") ? "PDF" : "—"}</span>
+        <span class="c-quien"><b>#${p.numero} · ${esc(p.cliente || "Sin nombre")}</b><small>${hora(p.creado)}${p.telefono ? " · " + esc(p.telefono.replace(/(\d{4})(\d{4})/, "$1 $2")) : ""}</small></span>
+        <span class="c-monto">${crc(p.comprobante_monto)}</span>
+        <span class="c-est comp-${p.comprobante_estado}">${{ pendiente: "Sin revisar", verificado: "Verificado", rechazado: "Rechazado" }[p.comprobante_estado] || ""}</span>
+      </button>`).join("") || (est || dia || t
+        ? `<div class="c-vacio"><h3>Ningún comprobante coincide</h3><p class="muted">Probá con otro nombre, número o día.</p><button class="btn btn-ghost" type="button" id="c-limpiar">Quitar filtros</button></div>`
+        : `<div class="c-vacio"><h3>Todavía no hay comprobantes</h3><p class="muted">Cuando alguien pague con SINPE Móvil en la página, su comprobante aparece acá para revisarlo.</p><button class="btn btn-ghost" type="button" id="c-pedidos">Ver pedidos</button></div>`);
+  }
+  $("#c-list").addEventListener("click", (e) => {
+    if (e.target.closest("#c-limpiar")) { $("#c-estado").value = ""; $("#c-dia").value = ""; $("#c-q").value = ""; compLimite = COMP_PAGINA; verComprobantes(); return; }
+    if (e.target.closest("#c-pedidos")) { $('#views [data-view="pedidos"]').click(); return; }
+    const b = e.target.closest("[data-comp]"); if (!b) return;
+    const p = COMPS.find((x) => x.id === b.dataset.comp); if (p) abrirComprobante(p);
+  });
+  ["#c-estado", "#c-dia"].forEach((s) => $(s).addEventListener("change", () => { compLimite = COMP_PAGINA; verComprobantes(); }));
+  $("#c-q").addEventListener("input", () => { clearTimeout(tComp); tComp = setTimeout(() => { compLimite = COMP_PAGINA; verComprobantes(); }, 250); });
+  $("#c-mas").addEventListener("click", () => { compLimite += COMP_PAGINA; verComprobantes(); });
+
   // Historial
-  let tHist;
+  let tHist, HIST = [];
+  $("#h-rows").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-comp]"); if (!b) return;
+    const p = HIST.find((x) => x.id === b.dataset.comp); if (p) abrirComprobante(p);
+  });
   async function verHistorial() {
     const desde = new Date(($("#h-desde").value || hoyCR()) + "T00:00:00-06:00").toISOString();
     const hasta = new Date(new Date(($("#h-hasta").value || hoyCR()) + "T00:00:00-06:00").getTime() + 864e5).toISOString();
     let q = sb.from("pedidos")
-      .select("numero, creado, origen, estado, cliente, telefono, metodo_pago, total, pedido_items(nombre, variante, cantidad)")
+      .select("id, numero, creado, origen, estado, cliente, telefono, metodo_pago, total, comprobante, comprobante_estado, comprobante_monto, comprobante_revisado, pedido_items(nombre, variante, cantidad)")
       .gte("creado", desde).lt("creado", hasta).order("creado", { ascending: false }).limit(300);
     const est = $("#h-estado").value;
     if (est === "abiertos") q = q.in("estado", ["por_confirmar", "nuevo", "preparando", "listo"]);
@@ -453,12 +592,13 @@
     const t = $("#h-q").value.trim().toLowerCase().replace(/\s/g, "");
     const filas = data.filter((p) => !t || String(p.numero).includes(t) || (p.cliente || "").toLowerCase().replace(/\s/g, "").includes(t) || (p.telefono || "").includes(t));
     const hora = (iso) => new Date(iso).toLocaleString("es-CR", { timeZone: "America/Costa_Rica", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    HIST = filas;
     $("#h-rows").innerHTML = filas.map((p) => `<tr>
       <td class="num">#${p.numero}</td><td>${hora(p.creado)}</td><td>${(ORIGEN[p.origen] || ORIGEN.web).t}</td>
       <td>${esc(p.cliente || "—")}${p.telefono ? `<br><small>${esc(p.telefono)}</small>` : ""}</td>
       <td><small>${(p.pedido_items || []).map((i) => `${i.cantidad}× ${esc(i.nombre)}${i.variante ? " " + esc(i.variante) : ""}`).join(", ")}</small></td>
       <td><span class="st st-${p.estado}">${ESTADO_TXT[p.estado] || p.estado}</span></td>
-      <td>${p.metodo_pago ? PAGO_TXT[p.metodo_pago] : "—"}</td><td class="r num">${crc(p.total)}</td></tr>`).join("")
+      <td>${p.metodo_pago ? PAGO_TXT[p.metodo_pago] : "—"}${p.comprobante ? `<br><button class="btn-comp-h" type="button" data-comp="${p.id}" aria-label="Ver el comprobante del pedido ${p.numero}">Ver comprobante</button>` : ""}</td><td class="r num">${crc(p.total)}</td></tr>`).join("")
       || `<tr><td colspan="8" class="muted">No hay pedidos con esos filtros.</td></tr>`;
     const entregados = filas.filter((p) => p.estado === "entregado");
     $("#h-info").textContent = `${filas.length} pedidos · entregados: ${entregados.length} · total entregado ${crc(entregados.reduce((a, p) => a + p.total, 0))}${data.length === 300 ? " · se muestran los 300 más recientes" : ""}`;
@@ -624,6 +764,8 @@
       ${p.ajuste ? `<div class="t-r"><span>Subtotal</span><span>${crc(p.subtotal)}</span></div><div class="t-r"><span>Envío</span><span>${crc(p.ajuste)}</span></div>` : ""}
       <div class="t-r t-total"><span>TOTAL</span><span>${crc(p.total)}</span></div>
       ${p.metodo_pago ? `<div class="t-r"><span>Pago</span><span>${PAGO[p.metodo_pago] || ""}</span></div>` : ""}
+      ${p.comprobante_estado === "verificado" ? `<div class="t-r"><span>SINPE verificado</span><span>${crc(p.comprobante_monto)}</span></div>` : ""}
+      ${p.comprobante_estado === "verificado" && p.total > p.comprobante_monto ? `<div class="t-r"><span>Falta cobrar</span><span>${crc(p.total - p.comprobante_monto)}</span></div>` : ""}
       ${p.paga_con ? `<div class="t-r"><span>Paga con</span><span>${crc(p.paga_con)}</span></div>` : ""}
       ${vuelto != null ? `<div class="t-r"><span>Vuelto</span><span>${crc(vuelto)}</span></div>` : ""}
       ${p.nota ? `<hr><div class="t-nota"><b>NOTA:</b> ${esc(p.nota)}</div>` : ""}

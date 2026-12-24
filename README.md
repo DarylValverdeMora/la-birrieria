@@ -23,13 +23,14 @@ Si cambiás precios en `js/data.js`, regenerá el bloque del menú y corré el s
 La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el servidor) y después abre WhatsApp con el número.
 
 ## Panel (/admin)
-- Cocina: tablero de pedidos en tiempo real, crear pedidos de comer aquí / para llevar, cobrar.
+- Cocina: tablero de pedidos en tiempo real, crear pedidos de comer aquí / para llevar, verificar comprobantes de SINPE (sección Comprobantes, con todos los de los últimos 90 días), cobrar.
 - Administrador: además resumen del día, historial, pausar pedidos web y usuarios.
 - Cuentas con `edita_menu = true` (limboh): editor de precios y agotados. La página lee el menú desde Supabase; `js/data.js` queda como respaldo y para descripciones.
 - Usuarios: Edge Function `smooth-worker` en Supabase (código en `supabase/functions/usuarios`) (crear, cambiar rol o contraseña, quitar).
 
 ## Seguridad
 - `supabase/seguridad.sql`: permisos mínimos, límite antispam, envío sin negativos y borrado de teléfono/dirección a los 90 días.
-- `tests/pruebas_seguridad.py`: 43 pruebas por rol (anónimo, cuenta sin permiso, cocina, admin) contra un Postgres local con el esquema.
+- `supabase/comprobante.sql`: comprobante obligatorio en pedidos con SINPE. Archivos en la bodega privada `comprobantes` (2 MB máx.), visibles solo para el personal y borrados a los 90 días. Correrlo justo antes de publicar la página que lo usa.
+- `tests/pruebas_seguridad.py`: pruebas por rol (anónimo, cuenta sin permiso, cocina, admin) contra un Postgres local con el esquema.
 - Cabeceras (CSP, HSTS, etc.) en `vercel.json`. La librería de Supabase se carga con verificación de integridad (SRI).
 - En Supabase: Authentication → desactivar "Allow new users to sign up" (las cuentas se crean desde el panel).
