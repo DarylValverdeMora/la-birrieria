@@ -126,7 +126,7 @@ window.LB = {
         { id: "birriafries-grandes", nombre: "Birriafries grandes", desc: "Porción grande de papas con birria de res, mozzarella y salsas de la casa, con consomé, cebolla, cilantro y limón.", precio: 4990 },
         { id: "papas-goat", nombre: "Papas GOAT", desc: "Papas grandes con birria de res, frijoles molidos, mozzarella, cheddar, tocineta, guacamole, pico de gallo, salsas de la casa y cebollín.", precio: 6500 },
         { id: "chicken-pizza-fries", foto: "assets/menu/chicken-pizza-fries.webp", nombre: "Chicken Pizza Fries", desc: "Papas a la francesa con salsa pizza, mozzarella, cheddar, nuggets, salami, tocineta, pepperoni, salsas de la casa y cebollín.", precio: 6500 },
-        { id: "big-papa-nachos", nombre: "Big Papa Nachos", desc: "Nachos alrededor y papas al centro, con doble carne molida, tocineta, salsa de queso, lechuga, pico de gallo, salsas de la casa y natilla.", precio: 6500 },
+        { id: "big-papa-nachos", foto: "assets/menu/big-papa-nachos.webp", nombre: "Big Papa Nachos", desc: "Nachos alrededor y papas al centro, con doble carne molida, tocineta, salsa de queso, lechuga, pico de gallo, salsas de la casa y natilla.", precio: 6500 },
       ],
     },
     {
