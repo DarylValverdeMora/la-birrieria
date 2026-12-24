@@ -494,3 +494,20 @@ p { margin: 0; }
 /* Sobre el bloque naranja final, el botón de línea va en carbón para que se lea */
 .final .btn-line { color: var(--carbon); border-color: var(--carbon); box-shadow: 0 4px 0 var(--carbon); }
 .field input::placeholder, .field textarea::placeholder, .cats-search input::placeholder { color: #A8968A; opacity: 1; }
+
+/* ---------- Comprobante de SINPE ---------- */
+.comp { position: relative; }
+.comp > p { font-size: .92rem; }
+.comp > .fine { font-size: .82rem; }
+.comp a { color: var(--brasa); text-underline-offset: 3px; }
+.comp-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.comp-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.comp-file:focus-visible ~ .comp-btn, .comp-file:focus-visible ~ .comp-ok { outline: 3px solid var(--fuego); outline-offset: 3px; border-radius: 12px; }
+.comp-ok { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; font-weight: 600; font-size: .92rem; }
+.comp-ok[hidden], .comp-btn[hidden] { display: none; }
+.comp-ok img { width: 56px; height: 72px; object-fit: cover; border-radius: 8px; border: 2px solid var(--tinta); }
+.comp-ok span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comp-cambiar { grid-column: 3; display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--brasa); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.comp.falta > .fine { color: var(--texto); font-weight: 700; }
+.envio-error { background: var(--consome); color: var(--texto); border-radius: 12px; padding: 12px 14px; font-size: .92rem; font-weight: 600; }
+.envio-error a { color: inherit; text-underline-offset: 3px; }

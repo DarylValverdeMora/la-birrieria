@@ -65,6 +65,7 @@
 
   <nav class="views" id="views" aria-label="Secciones" hidden>
     <button type="button" data-view="pedidos" aria-current="page">Pedidos</button>
+    <button type="button" data-view="comprobantes">Comprobantes</button>
     <button type="button" data-view="resumen">Resumen del día</button>
     <button type="button" data-view="historial">Historial</button>
     <button type="button" data-view="menu" hidden>Menú</button>
@@ -76,6 +77,23 @@
     <nav class="tabs" id="tabs" aria-label="Columnas"></nav>
     <section class="board" id="board" aria-live="polite"></section>
   </div>
+
+  <section class="view" id="v-comprobantes" hidden>
+    <div class="view-head">
+      <h2>Comprobantes</h2>
+      <select id="c-estado" aria-label="Estado del comprobante">
+        <option value="">Todos</option>
+        <option value="pendiente">Sin revisar</option>
+        <option value="verificado">Verificados</option>
+        <option value="rechazado">Rechazados</option>
+      </select>
+      <label class="inline">Día <input type="date" id="c-dia"></label>
+      <input type="search" id="c-q" placeholder="Número, nombre o teléfono" aria-label="Buscar comprobantes">
+    </div>
+    <p class="muted">Los SINPE que la gente adjunta al pedir por la página. Se guardan 90 días.</p>
+    <div class="c-list" id="c-list"></div>
+    <button class="btn btn-ghost" type="button" id="c-mas" hidden>Ver más</button>
+  </section>
 
   <section class="view" id="v-resumen" hidden>
     <div class="view-head">
@@ -142,6 +160,25 @@
       <button class="btn btn-fire" value="ok">Confirmar y pasar a cocina</button>
     </div>
   </form>
+</dialog>
+
+<!-- Revisar el comprobante de SINPE -->
+<dialog class="modal comp-dlg" id="comp" aria-labelledby="comp-title">
+  <div class="modal-in">
+    <header class="sh-head">
+      <h2 id="comp-title">Comprobante</h2>
+      <button class="x" type="button" id="comp-cerrar" aria-label="Cerrar">×</button>
+    </header>
+    <p class="comp-monto"><span>Tiene que ser por</span><strong id="comp-monto"></strong></p>
+    <div class="comp-ver" id="comp-ver" aria-live="polite"></div>
+    <p class="muted" id="comp-ayuda">Revisá en la cuenta del local que el SINPE haya entrado, por el mismo monto. Una captura se puede editar.</p>
+    <p class="muted" id="comp-estado"></p>
+    <p class="error" id="comp-error" role="alert" hidden></p>
+    <div class="modal-actions" id="comp-acc">
+      <button class="btn btn-ghost danger" type="button" id="comp-no">Rechazar</button>
+      <button class="btn btn-fire" type="button" id="comp-si">Marcar como verificado</button>
+    </div>
+  </div>
 </dialog>
 
 <!-- Cerrar pedido: método de pago -->
