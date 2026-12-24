@@ -117,12 +117,12 @@ window.LB = {
     {
       id: "papas", titulo: "Papas y nachos",
       items: [
-        { id: "orden-papas", nombre: "Orden de papas", desc: "Bandeja de papas con dos salsas de la casa.", precio: 2000 },
+        { id: "orden-papas", foto: "assets/menu/orden-papas.webp", nombre: "Orden de papas", desc: "Bandeja de papas con dos salsas de la casa.", precio: 2000 },
         { id: "birrialdosas", nombre: "Birrialdosas", desc: "Nachos con birria, salsa de queso y salsas de la casa, con consomé en tacita y pico de gallo o guacamole a escoger.", precio: 2900 },
         { id: "nuggets-papas", nombre: "Nuggets con papas", desc: "9 a 10 nuggets de pechuga con papas y dos salsas a escoger.", precio: 3990 },
         { id: "birriafries", nombre: "Birriafries", desc: "Papas a la francesa con birria de res y mozzarella, con consomé de birria, cebolla, cilantro, limón y salsa de la casa.", precio: 3990 },
         { id: "salchibirria", nombre: "Salchibirria o Salchicrispy", desc: "Salchibirria: papas, salchicha, birria, salsa de queso, salsas de la casa y pico de gallo. Salchicrispy: papas, nuggets, salsa de queso, pico de gallo y salsas de la casa.", precio: 3990 },
-        { id: "papas-rancheras", nombre: "Papas rancheras", desc: "Papas a la francesa con salsa de queso, mozzarella, carne molida, tocineta, cebollino y natilla.", precio: 4500 },
+        { id: "papas-rancheras", foto: "assets/menu/papas-rancheras.webp", nombre: "Papas rancheras", desc: "Papas a la francesa con salsa de queso, mozzarella, carne molida, tocineta, cebollino y natilla.", precio: 4500 },
         { id: "birriafries-grandes", nombre: "Birriafries grandes", desc: "Porción grande de papas con birria de res, mozzarella y salsas de la casa, con consomé, cebolla, cilantro y limón.", precio: 4990 },
         { id: "papas-goat", nombre: "Papas GOAT", desc: "Papas grandes con birria de res, frijoles molidos, mozzarella, cheddar, tocineta, guacamole, pico de gallo, salsas de la casa y cebollín.", precio: 6500 },
         { id: "chicken-pizza-fries", nombre: "Chicken Pizza Fries", desc: "Papas a la francesa con salsa pizza, mozzarella, cheddar, nuggets, salami, tocineta, pepperoni, salsas de la casa y cebollín.", precio: 6500 },
