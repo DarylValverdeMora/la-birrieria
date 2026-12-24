@@ -71,7 +71,7 @@ window.LB = {
       id: "quesabirrias", titulo: "Quesabirrias o Quesacrispys",
       nota: "Tortilla de trigo, birria de res o pollo crispy, queso mozzarella y acompañamientos. Adiciona papas por ₡990.",
       items: [
-        { id: "quesabirrias", nombre: "Quesabirrias / Quesacrispys", desc: "Tortillas de trigo con birria (o pollo mechado, indicalo en el pedido) y queso mozzarella, con consomé de birria, cebolla, cilantro, limón y salsas de la casa.", variantes: [
+        { id: "quesabirrias", foto: "assets/menu/quesabirrias.webp", nombre: "Quesabirrias / Quesacrispys", desc: "Tortillas de trigo con birria (o pollo mechado, indicalo en el pedido) y queso mozzarella, con consomé de birria, cebolla, cilantro, limón y salsas de la casa.", variantes: [
           ["4 ×", 2800], ["6 ×", 3800], ["8 ×", 4800], ["10 ×", 5800] ] },
         { id: "papas-quesas", nombre: "Adicionar papas", precio: 990 },
       ],
@@ -92,10 +92,10 @@ window.LB = {
       items: [
         { id: "quesasteak", foto: "assets/menu/quesasteak.webp", nombre: "Quesasteak", desc: "4 quesadillas con lomito de res, queso mozzarella y salsa de queso, con papitas y más salsa de queso para acompañar.", precio: 4500 },
         { id: "burribirria", foto: "assets/menu/burribirria.webp", nombre: "Burribirria", desc: "Burrito con cobertura de mozzarella, relleno de birria, queso, guacamole, papas y salsa. Con papas y salsa en tacita.", precio: 5000 },
-        { id: "burritico", nombre: "Burritico", desc: "Burrito grande con birria, mozzarella, guacamole, pico de gallo, lechuga, salsa de queso y salsas de la casa. Con papas y salsa.", precio: 5000 },
+        { id: "burritico", foto: "assets/menu/burritico.webp", nombre: "Burritico", desc: "Burrito grande con birria, mozzarella, guacamole, pico de gallo, lechuga, salsa de queso y salsas de la casa. Con papas y salsa.", precio: 5000 },
         { id: "burricrispy", foto: "assets/menu/burricrispy.webp", nombre: "Burricrispy", desc: "Burrito grande con nuggets, papas, guacamole, mozzarella y mostaza miel, sellado a la plancha con costra de mozzarella y bacon.", precio: 5500 },
         { id: "burripizza", foto: "assets/menu/burripizza.webp", nombre: "Burripizza", desc: "Burrito grande con birria, mozzarella, salami, pepperoni, tocineta, papas a la francesa y salsa pizza.", precio: 5500 },
-        { id: "chimichanga", nombre: "Chimichanga", desc: "Burrito grande frito, relleno de birria de res, mozzarella, frijoles molidos y salsas de la casa, con pico de gallo, guacamole y papas.", precio: 5900 },
+        { id: "chimichanga", foto: "assets/menu/chimichanga.webp", nombre: "Chimichanga", desc: "Burrito grande frito, relleno de birria de res, mozzarella, frijoles molidos y salsas de la casa, con pico de gallo, guacamole y papas.", precio: 5900 },
         { id: "supreme-wrap", foto: "assets/menu/supreme-wrap.webp", nombre: "Supreme Wrap", desc: "Wrap grande con birria de res, mozzarella, lechuga, pico de gallo, tortilla chips, guacamole, frijoles, salsa de queso y salsas de la casa. Con papas y salsa.", precio: 5900 },
       ],
     },
@@ -110,7 +110,7 @@ window.LB = {
         { id: "crispy-burger", foto: "assets/menu/crispy-burger.webp", nombre: "Crispy Burger", desc: "Pollo crispy con coleslaw, mozzarella, pepinillos, tocineta, queso americano y salsa de la casa. Con papas y mostaza miel.", precio: 5500 },
         { id: "torta-milanesa", foto: "assets/menu/torta-milanesa.webp", nombre: "Torta Milanesa", desc: "Sándwich grande de pollo frito con mozzarella, tocineta y mostaza miel sobre lechuga, cebolla caramelizada, jalapeños y aguacate. Con papas y salsa.", precio: 5500 },
         { id: "cheese-steak", nombre: "Cheese Steak Sandwich", precio: 5500 },
-        { id: "mini-burgers", foto: "assets/miniburgers.webp", nombre: "4 Mini Burgers", precio: 5990,
+        { id: "mini-burgers", foto: "assets/menu/mini-burgers.webp", nombre: "4 Mini Burgers", precio: 5990,
           desc: "2 de pollo (tipo Crispy Burger) y 2 de carne (tipo Beast Burger), con salsas de la casa y papas." },
       ],
     },
