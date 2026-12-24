@@ -30,7 +30,7 @@ La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el se
 
 ## Seguridad
 - `supabase/seguridad.sql`: permisos mínimos, límite antispam, envío sin negativos y borrado de teléfono/dirección a los 90 días.
-- `supabase/comprobante.sql`: comprobante obligatorio en pedidos con SINPE. Archivos en la bodega privada `comprobantes` (2 MB máx.), visibles solo para el personal y borrados a los 90 días. Correrlo justo antes de publicar la página que lo usa.
+- `supabase/comprobante.sql`: comprobante obligatorio al pagar con SINPE para recoger en el local (en exprés se paga después de confirmar el total por WhatsApp). Archivos en la bodega privada `comprobantes` (2 MB máx.), visibles solo para el personal y borrados a los 90 días.
 - `tests/pruebas_seguridad.py`: pruebas por rol (anónimo, cuenta sin permiso, cocina, admin) contra un Postgres local con el esquema.
 - Cabeceras (CSP, HSTS, etc.) en `vercel.json`. La librería de Supabase se carga con verificación de integridad (SRI).
 - En Supabase: Authentication → desactivar "Allow new users to sign up" (las cuentas se crean desde el panel).

@@ -145,7 +145,8 @@
   const COMP_TXT = { pendiente: "Comprobante sin revisar", verificado: "SINPE verificado", rechazado: "SINPE rechazado" };
   const faltaVerificar = (p) => !!p.comprobante && p.comprobante_estado !== "verificado";
   function bloqueComprobante(p) {
-    if (!p.comprobante) return "";
+    if (!p.comprobante) return p.origen === "web" && p.entrega === "expres" && p.metodo_pago === "sinpe" && p.estado === "por_confirmar"
+      ? `<p class="aviso espera">Confirmale el total con el envío por WhatsApp para que haga el SINPE</p>` : "";
     return `<div class="comp-l comp-${p.comprobante_estado}"><span>${COMP_TXT[p.comprobante_estado] || ""}</span>
       <button class="btn-comp" type="button" data-comp="${p.id}" aria-label="${p.comprobante_estado === "pendiente" ? "Revisar" : "Ver"} el comprobante del pedido ${p.numero}">${p.comprobante_estado === "pendiente" ? "Revisar" : "Ver"}</button></div>`;
   }

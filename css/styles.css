@@ -511,3 +511,4 @@ p { margin: 0; }
 .comp.falta > .fine { color: var(--texto); font-weight: 700; }
 .envio-error { background: var(--consome); color: var(--texto); border-radius: 12px; padding: 12px 14px; font-size: .92rem; font-weight: 600; }
 .envio-error a { color: inherit; text-underline-offset: 3px; }
+.aviso-sinpe { padding: 12px 14px; border: 2px solid var(--mostaza); border-radius: 12px; font-size: .92rem; font-weight: 600; }
