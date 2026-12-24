@@ -79,8 +79,8 @@ window.LB = {
     {
       id: "antojos", titulo: "Antojos con birria",
       items: [
-        { id: "birriaramen", foto: "assets/birriaramen.webp", nombre: "Birriaramen", desc: "Fideos tipo ramen cocidos en nuestro consomé, con birria de res y queso mozzarella. Lleva cebolla, cilantro, limón y salsa en tacita.", precio: 3500 },
-        { id: "platanos-goat", nombre: "Plátanos GOAT", desc: "Plátanos tostados con frijoles molidos de la casa, birria, mozzarella y salsas de la casa. Elegí el topping: ensalada de repollo, pico de gallo o guacamole.", precio: 3500 },
+        { id: "birriaramen", foto: "assets/menu/birriaramen.webp", nombre: "Birriaramen", desc: "Fideos tipo ramen cocidos en nuestro consomé, con birria de res y queso mozzarella. Lleva cebolla, cilantro, limón y salsa en tacita.", precio: 3500 },
+        { id: "platanos-goat", foto: "assets/menu/platanos-goat.webp", nombre: "Plátanos GOAT", desc: "Plátanos tostados con frijoles molidos de la casa, birria, mozzarella y salsas de la casa. Elegí el topping: ensalada de repollo, pico de gallo o guacamole.", precio: 3500 },
         { id: "birriaempanada", nombre: "Birriaempanada", desc: "Empanada rellena de birria de res y queso mozzarella, con papas, consomé de birria, salsa de la casa y salsita picante.", precio: 3500 },
         { id: "birriarice", nombre: "Birriarice", desc: "Arroz con birria y lomito de res. Incluye 2 acompañamientos a escoger: papas, guacamole, frijoles, ensalada, salsas, consomé de birria o tortilla chips.", precio: 3500 },
         { id: "birriapatacones", nombre: "Birriapatacones", desc: "Canastas de patacón sobre chips de plátano, rellenas de birria, frijoles y queso mozzarella, con guacamole, pico de gallo, coleslaw y salsas de la casa.", precio: 4200 },
@@ -133,9 +133,9 @@ window.LB = {
       id: "combos-personales", titulo: "Combos personales",
       nota: "Incluyen papas y refresco de 250 ml.",
       items: [
-        { id: "combo-personal", nombre: "Combo de personal", precio: 5500,
+        { id: "combo-personal", foto: "assets/menu/combo-personal.webp", nombre: "Combo de personal", precio: 5500,
           desc: "2 birriatacos + 2 quesabirrias + birriafries + refresco y acompañamientos." },
-        { id: "birriatacos-junior", nombre: "Birriatacos Junior", precio: 3500,
+        { id: "birriatacos-junior", foto: "assets/menu/birriatacos-junior.webp", nombre: "Birriatacos Junior", precio: 3500,
           desc: "3 birriatacos + papas + refresco y acompañamientos." },
         { id: "quesas-junior", foto: "assets/menu/quesas-junior.webp", nombre: "Quesas Junior", precio: 3500,
           desc: "4 quesabirrias + papas + refresco y acompañamientos." },
