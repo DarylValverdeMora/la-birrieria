@@ -153,11 +153,11 @@ window.LB = {
       id: "mini-menu", titulo: "Mini menú",
       nota: "Incluyen papas.",
       items: [
-        { id: "mini-birriadog", nombre: "1 Birriadog", precio: 2600 },
+        { id: "mini-birriadog", foto: "assets/menu/mini-birriadog.webp", nombre: "1 Birriadog", precio: 2600 },
         { id: "nuggets-peq", nombre: "Nuggets pequeños", desc: "4 a 5 nuggets de pechuga con papas y una salsa.", precio: 3000 },
         { id: "mini-torta-chivo", nombre: "Mini Torta Chivo", desc: "Sándwich pequeño de birria de res, mozzarella, guacamole, coleslaw, frijoles molidos y salsa de la casa. Con papitas y salsa.", precio: 3500 },
-        { id: "mini-torta-milanesa", nombre: "Mini Torta Milanesa", desc: "Sándwich pequeño de pollo frito con mozzarella, guacamole, cebolla a la plancha y mostaza miel. Con papitas y salsa.", precio: 3700 },
-        { id: "dos-mini-burgers", nombre: "Orden de 2 Mini Burgers", desc: "Dos de carne (tipo Beast Burger) o dos de pollo (tipo Crispy Burger), con salsa de la casa y papas.", precio: 3800 },
+        { id: "mini-torta-milanesa", foto: "assets/menu/mini-torta-milanesa.webp", nombre: "Mini Torta Milanesa", desc: "Sándwich pequeño de pollo frito con mozzarella, guacamole, cebolla a la plancha y mostaza miel. Con papitas y salsa.", precio: 3700 },
+        { id: "dos-mini-burgers", foto: "assets/menu/dos-mini-burgers.webp", nombre: "Orden de 2 Mini Burgers", desc: "Dos de carne (tipo Beast Burger) o dos de pollo (tipo Crispy Burger), con salsa de la casa y papas.", precio: 3800 },
       ],
     },
     {
