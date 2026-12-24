@@ -28,9 +28,8 @@ window.LB = {
     horario: { abre: 11, cierra: 23, texto: "Todos los días · 11:00 a.m. – 11:00 p.m." },
     expres: "El costo del servicio exprés se confirma por WhatsApp según tu zona.", // sin zonas ni tarifas fijas por ahora
     pagos: "Efectivo, SINPE Móvil y tarjeta",
-    // [PLACEHOLDER] Confirmar con el dueño el número que recibe SINPE y a nombre de quién sale.
-    // Mientras esté vacío, la página le dice al cliente que lo pida por WhatsApp.
-    sinpe: { numero: "", titular: "" },
+    // Número que recibe SINPE y a nombre de quién sale. Si queda vacío, la página manda a pedirlo por WhatsApp.
+    sinpe: { numero: "7151-2453", titular: "Kendal Daniel Rojas Rojas" },
   },
 
   // Fotos tomadas del Instagram del negocio (el dueño dio permiso de uso).

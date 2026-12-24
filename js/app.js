@@ -282,7 +282,7 @@
     const { numero, titular } = N.sinpe || {};
     const monto = `<strong>${crc(total())}</strong>`;
     $("#comp-datos").innerHTML = (numero
-      ? `Hacé el SINPE por ${monto} al <strong>${esc(numero)}</strong>${titular ? ` (${esc(titular)})` : ""} y adjuntá el comprobante.`
+      ? `Hacé el SINPE por ${monto} al <strong>${esc(numero)}</strong>${titular ? `, a nombre de ${esc(titular)},` : ""} y adjuntá el comprobante.`
       : `Hacé el SINPE por ${monto} y adjuntá el comprobante. ¿No tenés el número? <a href="${waLink(`Hola ${N.nombre}, ¿a qué número les hago el SINPE?`)}" target="_blank" rel="noopener">Pedilo por WhatsApp</a>.`)
       + ($("#e-expres").checked ? " El costo del exprés va aparte: te lo confirmamos por WhatsApp." : "");
   }
