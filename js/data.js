@@ -137,7 +137,7 @@ window.LB = {
           desc: "2 birriatacos + 2 quesabirrias + birriafries + refresco y acompañamientos." },
         { id: "birriatacos-junior", nombre: "Birriatacos Junior", precio: 3500,
           desc: "3 birriatacos + papas + refresco y acompañamientos." },
-        { id: "quesas-junior", nombre: "Quesas Junior", precio: 3500,
+        { id: "quesas-junior", foto: "assets/menu/quesas-junior.webp", nombre: "Quesas Junior", precio: 3500,
           desc: "4 quesabirrias + papas + refresco y acompañamientos." },
       ],
     },
@@ -145,7 +145,7 @@ window.LB = {
       id: "compartir", titulo: "Combos para compartir",
       nota: "Para 3 a 4 personas.",
       items: [
-        { id: "taquiza", nombre: "Taquiza", precio: 11000, desc: "14 birriatacos + papas y acompañamientos. En dos bandejas, para 3 o 4 personas." },
+        { id: "taquiza", foto: "assets/menu/taquiza.webp", nombre: "Taquiza", precio: 11000, desc: "14 birriatacos + papas y acompañamientos. En dos bandejas, para 3 o 4 personas." },
         { id: "combo-quesas", foto: "assets/menu/combo-quesas.webp", nombre: "Combo Quesas", precio: 11000, desc: "18 quesabirrias + papas y acompañamientos. En dos bandejas, para 3 o 4 personas." },
       ],
     },
