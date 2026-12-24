@@ -56,12 +56,13 @@ window.LB = {
     },
   ],
 
+  // foto: la del producto; fotos: una por tamaño. Opcionales y cuadradas; se preparan y se agregan con scripts/foto.py.
   menu: [
     {
       id: "birriatacos-cat", titulo: "Birriatacos",
       nota: "Tortilla de maíz, birria de res o pollo a la plancha, queso mozzarella y acompañamientos. Adiciona papas por ₡990.",
       items: [
-        { id: "birriatacos", nombre: "Birriatacos", desc: "Birria de res y queso mozzarella en tortilla de maíz, con consomé de birria, cebolla y cilantro en tacita y salsas de la casa.", variantes: [
+        { id: "birriatacos", fotos: {"3 ×": "assets/menu/birriatacos-3.webp", "4 ×": "assets/menu/birriatacos-4.webp", "6 ×": "assets/menu/birriatacos-6.webp"}, nombre: "Birriatacos", desc: "Birria de res y queso mozzarella en tortilla de maíz, con consomé de birria, cebolla y cilantro en tacita y salsas de la casa.", variantes: [
           ["3 ×", 2900], ["4 ×", 3700], ["6 ×", 5500], ["8 ×", 7000], ["10 ×", 8500], ["12 ×", 9900] ] },
         { id: "papas-tacos", nombre: "Adicionar papas", precio: 990 },
       ],
@@ -78,7 +79,7 @@ window.LB = {
     {
       id: "antojos", titulo: "Antojos con birria",
       items: [
-        { id: "birriaramen", nombre: "Birriaramen", desc: "Fideos tipo ramen cocidos en nuestro consomé, con birria de res y queso mozzarella. Lleva cebolla, cilantro, limón y salsa en tacita.", precio: 3500 },
+        { id: "birriaramen", foto: "assets/birriaramen.webp", nombre: "Birriaramen", desc: "Fideos tipo ramen cocidos en nuestro consomé, con birria de res y queso mozzarella. Lleva cebolla, cilantro, limón y salsa en tacita.", precio: 3500 },
         { id: "platanos-goat", nombre: "Plátanos GOAT", desc: "Plátanos tostados con frijoles molidos de la casa, birria, mozzarella y salsas de la casa. Elegí el topping: ensalada de repollo, pico de gallo o guacamole.", precio: 3500 },
         { id: "birriaempanada", nombre: "Birriaempanada", desc: "Empanada rellena de birria de res y queso mozzarella, con papas, consomé de birria, salsa de la casa y salsita picante.", precio: 3500 },
         { id: "birriarice", nombre: "Birriarice", desc: "Arroz con birria y lomito de res. Incluye 2 acompañamientos a escoger: papas, guacamole, frijoles, ensalada, salsas, consomé de birria o tortilla chips.", precio: 3500 },
@@ -90,10 +91,10 @@ window.LB = {
       nota: "De gran tamaño, incluyen papas y salsa como acompañamiento.",
       items: [
         { id: "quesasteak", nombre: "Quesasteak", desc: "4 quesadillas con lomito de res, queso mozzarella y salsa de queso, con papitas y más salsa de queso para acompañar.", precio: 4500 },
-        { id: "burribirria", nombre: "Burribirria", desc: "Burrito con cobertura de mozzarella, relleno de birria, queso, guacamole, papas y salsa. Con papas y salsa en tacita.", precio: 5000 },
+        { id: "burribirria", foto: "assets/menu/burribirria.webp", nombre: "Burribirria", desc: "Burrito con cobertura de mozzarella, relleno de birria, queso, guacamole, papas y salsa. Con papas y salsa en tacita.", precio: 5000 },
         { id: "burritico", nombre: "Burritico", desc: "Burrito grande con birria, mozzarella, guacamole, pico de gallo, lechuga, salsa de queso y salsas de la casa. Con papas y salsa.", precio: 5000 },
-        { id: "burricrispy", nombre: "Burricrispy", desc: "Burrito grande con nuggets, papas, guacamole, mozzarella y mostaza miel, sellado a la plancha con costra de mozzarella y bacon.", precio: 5500 },
-        { id: "burripizza", nombre: "Burripizza", desc: "Burrito grande con birria, mozzarella, salami, pepperoni, tocineta, papas a la francesa y salsa pizza.", precio: 5500 },
+        { id: "burricrispy", foto: "assets/menu/burricrispy.webp", nombre: "Burricrispy", desc: "Burrito grande con nuggets, papas, guacamole, mozzarella y mostaza miel, sellado a la plancha con costra de mozzarella y bacon.", precio: 5500 },
+        { id: "burripizza", foto: "assets/menu/burripizza.webp", nombre: "Burripizza", desc: "Burrito grande con birria, mozzarella, salami, pepperoni, tocineta, papas a la francesa y salsa pizza.", precio: 5500 },
         { id: "chimichanga", nombre: "Chimichanga", desc: "Burrito grande frito, relleno de birria de res, mozzarella, frijoles molidos y salsas de la casa, con pico de gallo, guacamole y papas.", precio: 5900 },
         { id: "supreme-wrap", nombre: "Supreme Wrap", desc: "Wrap grande con birria de res, mozzarella, lechuga, pico de gallo, tortilla chips, guacamole, frijoles, salsa de queso y salsas de la casa. Con papas y salsa.", precio: 5900 },
       ],
@@ -109,7 +110,7 @@ window.LB = {
         { id: "crispy-burger", nombre: "Crispy Burger", desc: "Pollo crispy con coleslaw, mozzarella, pepinillos, tocineta, queso americano y salsa de la casa. Con papas y mostaza miel.", precio: 5500 },
         { id: "torta-milanesa", nombre: "Torta Milanesa", desc: "Sándwich grande de pollo frito con mozzarella, tocineta y mostaza miel sobre lechuga, cebolla caramelizada, jalapeños y aguacate. Con papas y salsa.", precio: 5500 },
         { id: "cheese-steak", nombre: "Cheese Steak Sandwich", precio: 5500 },
-        { id: "mini-burgers", nombre: "4 Mini Burgers", precio: 5990,
+        { id: "mini-burgers", foto: "assets/miniburgers.webp", nombre: "4 Mini Burgers", precio: 5990,
           desc: "2 de pollo (tipo Crispy Burger) y 2 de carne (tipo Beast Burger), con salsas de la casa y papas." },
       ],
     },

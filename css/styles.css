@@ -512,3 +512,35 @@ p { margin: 0; }
 .envio-error { background: var(--consome); color: var(--texto); border-radius: 12px; padding: 12px 14px; font-size: .92rem; font-weight: 600; }
 .envio-error a { color: inherit; text-underline-offset: 3px; }
 .aviso-sinpe { padding: 12px 14px; border: 2px solid var(--mostaza); border-radius: 12px; font-size: .92rem; font-weight: 600; }
+
+/* Foto de cada producto en el menú */
+.con-foto { display: grid; grid-template-columns: 96px minmax(0, 1fr); column-gap: 14px; align-items: start; padding-block: 12px; }
+.it-foto { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 2px solid var(--tinta); background: var(--crema); }
+.con-foto .vars { grid-column: 1 / -1; }
+.con-foto .it-desc { padding-right: 0; }
+.con-foto.off .it-foto { opacity: .5; }
+.con-foto .add { position: relative; }
+.con-foto .add::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+/* En celular el nombre usa todo el ancho y el precio baja junto al botón. */
+@media (max-width: 767.98px) {
+  .con-foto .it-body { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .con-foto .it-row { display: contents; }
+  .con-foto .it-name, .con-foto .it-desc { width: 100%; }
+  .con-foto .it-name { overflow-wrap: anywhere; }
+  .con-foto .it-desc { order: 1; margin: 0; }
+  .con-foto .it-price { order: 2; margin-right: auto; }
+  .con-foto .add { order: 3; }
+  .con-foto .dots { display: none; }
+}
+@media (min-width: 768px) {
+  .con-foto { grid-template-columns: 120px minmax(0, 1fr); column-gap: 18px; }
+  .it-foto { width: 120px; height: 120px; }
+}
+
+/* Productos con una foto por tamaño */
+.vars.con-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.con-fotos .var { align-content: start; padding: 0 0 10px; overflow: hidden; }
+.con-fotos .var b, .con-fotos .var span { padding-inline: 12px; }
+.var-foto { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 8px; border-bottom: 2px solid var(--tinta); }
+@media (min-width: 768px) { .vars.con-fotos { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+.con-fotos .var:not(:has(.var-foto)) { align-content: center; padding-block: 10px; }
