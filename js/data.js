@@ -119,7 +119,7 @@ window.LB = {
       items: [
         { id: "orden-papas", foto: "assets/menu/orden-papas.webp", nombre: "Orden de papas", desc: "Bandeja de papas con dos salsas de la casa.", precio: 2000 },
         { id: "birrialdosas", nombre: "Birrialdosas", desc: "Nachos con birria, salsa de queso y salsas de la casa, con consomé en tacita y pico de gallo o guacamole a escoger.", precio: 2900 },
-        { id: "nuggets-papas", nombre: "Nuggets con papas", desc: "9 a 10 nuggets de pechuga con papas y dos salsas a escoger.", precio: 3990 },
+        { id: "nuggets-papas", foto: "assets/menu/nuggets-papas.webp", nombre: "Nuggets con papas", desc: "9 a 10 nuggets de pechuga con papas y dos salsas a escoger.", precio: 3990 },
         { id: "birriafries", nombre: "Birriafries", desc: "Papas a la francesa con birria de res y mozzarella, con consomé de birria, cebolla, cilantro, limón y salsa de la casa.", precio: 3990 },
         { id: "salchibirria", nombre: "Salchibirria o Salchicrispy", desc: "Salchibirria: papas, salchicha, birria, salsa de queso, salsas de la casa y pico de gallo. Salchicrispy: papas, nuggets, salsa de queso, pico de gallo y salsas de la casa.", precio: 3990 },
         { id: "papas-rancheras", foto: "assets/menu/papas-rancheras.webp", nombre: "Papas rancheras", desc: "Papas a la francesa con salsa de queso, mozzarella, carne molida, tocineta, cebollino y natilla.", precio: 4500 },
@@ -155,7 +155,7 @@ window.LB = {
       items: [
         { id: "mini-birriadog", foto: "assets/menu/mini-birriadog.webp", nombre: "1 Birriadog", precio: 2600 },
         { id: "nuggets-peq", nombre: "Nuggets pequeños", desc: "4 a 5 nuggets de pechuga con papas y una salsa.", precio: 3000 },
-        { id: "mini-torta-chivo", nombre: "Mini Torta Chivo", desc: "Sándwich pequeño de birria de res, mozzarella, guacamole, coleslaw, frijoles molidos y salsa de la casa. Con papitas y salsa.", precio: 3500 },
+        { id: "mini-torta-chivo", foto: "assets/menu/mini-torta-chivo.webp", nombre: "Mini Torta Chivo", desc: "Sándwich pequeño de birria de res, mozzarella, guacamole, coleslaw, frijoles molidos y salsa de la casa. Con papitas y salsa.", precio: 3500 },
         { id: "mini-torta-milanesa", foto: "assets/menu/mini-torta-milanesa.webp", nombre: "Mini Torta Milanesa", desc: "Sándwich pequeño de pollo frito con mozzarella, guacamole, cebolla a la plancha y mostaza miel. Con papitas y salsa.", precio: 3700 },
         { id: "dos-mini-burgers", foto: "assets/menu/dos-mini-burgers.webp", nombre: "Orden de 2 Mini Burgers", desc: "Dos de carne (tipo Beast Burger) o dos de pollo (tipo Crispy Burger), con salsa de la casa y papas.", precio: 3800 },
       ],
