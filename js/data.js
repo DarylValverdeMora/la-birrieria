@@ -90,13 +90,13 @@ window.LB = {
       id: "burritos", titulo: "Burritos y wraps",
       nota: "De gran tamaño, incluyen papas y salsa como acompañamiento.",
       items: [
-        { id: "quesasteak", nombre: "Quesasteak", desc: "4 quesadillas con lomito de res, queso mozzarella y salsa de queso, con papitas y más salsa de queso para acompañar.", precio: 4500 },
+        { id: "quesasteak", foto: "assets/menu/quesasteak.webp", nombre: "Quesasteak", desc: "4 quesadillas con lomito de res, queso mozzarella y salsa de queso, con papitas y más salsa de queso para acompañar.", precio: 4500 },
         { id: "burribirria", foto: "assets/menu/burribirria.webp", nombre: "Burribirria", desc: "Burrito con cobertura de mozzarella, relleno de birria, queso, guacamole, papas y salsa. Con papas y salsa en tacita.", precio: 5000 },
         { id: "burritico", nombre: "Burritico", desc: "Burrito grande con birria, mozzarella, guacamole, pico de gallo, lechuga, salsa de queso y salsas de la casa. Con papas y salsa.", precio: 5000 },
         { id: "burricrispy", foto: "assets/menu/burricrispy.webp", nombre: "Burricrispy", desc: "Burrito grande con nuggets, papas, guacamole, mozzarella y mostaza miel, sellado a la plancha con costra de mozzarella y bacon.", precio: 5500 },
         { id: "burripizza", foto: "assets/menu/burripizza.webp", nombre: "Burripizza", desc: "Burrito grande con birria, mozzarella, salami, pepperoni, tocineta, papas a la francesa y salsa pizza.", precio: 5500 },
         { id: "chimichanga", nombre: "Chimichanga", desc: "Burrito grande frito, relleno de birria de res, mozzarella, frijoles molidos y salsas de la casa, con pico de gallo, guacamole y papas.", precio: 5900 },
-        { id: "supreme-wrap", nombre: "Supreme Wrap", desc: "Wrap grande con birria de res, mozzarella, lechuga, pico de gallo, tortilla chips, guacamole, frijoles, salsa de queso y salsas de la casa. Con papas y salsa.", precio: 5900 },
+        { id: "supreme-wrap", foto: "assets/menu/supreme-wrap.webp", nombre: "Supreme Wrap", desc: "Wrap grande con birria de res, mozzarella, lechuga, pico de gallo, tortilla chips, guacamole, frijoles, salsa de queso y salsas de la casa. Con papas y salsa.", precio: 5900 },
       ],
     },
     {
