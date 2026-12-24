@@ -82,7 +82,7 @@ window.LB = {
         { id: "birriaramen", foto: "assets/menu/birriaramen.webp", nombre: "Birriaramen", desc: "Fideos tipo ramen cocidos en nuestro consomé, con birria de res y queso mozzarella. Lleva cebolla, cilantro, limón y salsa en tacita.", precio: 3500 },
         { id: "platanos-goat", foto: "assets/menu/platanos-goat.webp", nombre: "Plátanos GOAT", desc: "Plátanos tostados con frijoles molidos de la casa, birria, mozzarella y salsas de la casa. Elegí el topping: ensalada de repollo, pico de gallo o guacamole.", precio: 3500 },
         { id: "birriaempanada", nombre: "Birriaempanada", desc: "Empanada rellena de birria de res y queso mozzarella, con papas, consomé de birria, salsa de la casa y salsita picante.", precio: 3500 },
-        { id: "birriarice", nombre: "Birriarice", desc: "Arroz con birria y lomito de res. Incluye 2 acompañamientos a escoger: papas, guacamole, frijoles, ensalada, salsas, consomé de birria o tortilla chips.", precio: 3500 },
+        { id: "birriarice", foto: "assets/menu/birriarice.webp", nombre: "Birriarice", desc: "Arroz con birria y lomito de res. Incluye 2 acompañamientos a escoger: papas, guacamole, frijoles, ensalada, salsas, consomé de birria o tortilla chips.", precio: 3500 },
         { id: "birriapatacones", nombre: "Birriapatacones", desc: "Canastas de patacón sobre chips de plátano, rellenas de birria, frijoles y queso mozzarella, con guacamole, pico de gallo, coleslaw y salsas de la casa.", precio: 4200 },
       ],
     },
@@ -163,8 +163,8 @@ window.LB = {
     {
       id: "postres", titulo: "Postres",
       items: [
-        { id: "nachito-dulces", nombre: "Nachito dulces", desc: "Nachos de tortilla de trigo con azúcar en polvo, mermelada de fresa casera, leche condensada, chocolate y almendras.", precio: 2500 },
-        { id: "sweet-quesadillas", nombre: "Sweet quesadillas", desc: "3 tortillas de harina rellenas de mermelada de fresa, leche condensada, mozzarella y almendras.", precio: 2500 },
+        { id: "nachito-dulces", foto: "assets/menu/nachito-dulces.webp", nombre: "Nachito dulces", desc: "Nachos de tortilla de trigo con azúcar en polvo, mermelada de fresa casera, leche condensada, chocolate y almendras.", precio: 2500 },
+        { id: "sweet-quesadillas", foto: "assets/menu/sweet-quesadillas.webp", nombre: "Sweet quesadillas", desc: "3 tortillas de harina rellenas de mermelada de fresa, leche condensada, mozzarella y almendras.", precio: 2500 },
       ],
     },
     {
