@@ -104,10 +104,10 @@ window.LB = {
       nota: "De gran tamaño, incluyen papas y salsa como acompañamiento.",
       items: [
         { id: "birriadogs", nombre: "Birriadogs", desc: "Dos perros calientes en pan brioche con salchicha ahumada y dos toppings a escoger: guacamole, pico de gallo, coleslaw, birria, mozzarella, tocineta y más.", precio: 3990 },
-        { id: "cheese-burger", nombre: "Cheese Burger", desc: "Torta de carne casera, tocineta, cebolla caramelizada, lechuga, tomate, pepinillos y salsa especial de la casa. Con papas y salsa.", precio: 3990 },
+        { id: "cheese-burger", foto: "assets/menu/cheese-burger.webp", nombre: "Cheese Burger", desc: "Torta de carne casera, tocineta, cebolla caramelizada, lechuga, tomate, pepinillos y salsa especial de la casa. Con papas y salsa.", precio: 3990 },
         { id: "torta-chivo", nombre: "Torta Chivo", desc: "Sándwich en pan ciabatta con birria de res, mozzarella, frijoles molidos, guacamole, coleslaw y papas fritas.", precio: 4700 },
         { id: "beast-burger", nombre: "Beast Burger", desc: "Torta de res casera con birria, mozzarella, queso americano, bacon, salsa especial, cebolla caramelizada, espinaca y pepinillos.", precio: 5500 },
-        { id: "crispy-burger", nombre: "Crispy Burger", desc: "Pollo crispy con coleslaw, mozzarella, pepinillos, tocineta, queso americano y salsa de la casa. Con papas y mostaza miel.", precio: 5500 },
+        { id: "crispy-burger", foto: "assets/menu/crispy-burger.webp", nombre: "Crispy Burger", desc: "Pollo crispy con coleslaw, mozzarella, pepinillos, tocineta, queso americano y salsa de la casa. Con papas y mostaza miel.", precio: 5500 },
         { id: "torta-milanesa", nombre: "Torta Milanesa", desc: "Sándwich grande de pollo frito con mozzarella, tocineta y mostaza miel sobre lechuga, cebolla caramelizada, jalapeños y aguacate. Con papas y salsa.", precio: 5500 },
         { id: "cheese-steak", nombre: "Cheese Steak Sandwich", precio: 5500 },
         { id: "mini-burgers", foto: "assets/miniburgers.webp", nombre: "4 Mini Burgers", precio: 5990,
