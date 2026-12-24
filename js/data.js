@@ -62,7 +62,7 @@ window.LB = {
       id: "birriatacos-cat", titulo: "Birriatacos",
       nota: "Tortilla de maíz, birria de res o pollo a la plancha, queso mozzarella y acompañamientos. Adiciona papas por ₡990.",
       items: [
-        { id: "birriatacos", fotos: {"3 ×": "assets/menu/birriatacos-3.webp", "4 ×": "assets/menu/birriatacos-4.webp", "6 ×": "assets/menu/birriatacos-6.webp"}, nombre: "Birriatacos", desc: "Birria de res y queso mozzarella en tortilla de maíz, con consomé de birria, cebolla y cilantro en tacita y salsas de la casa.", variantes: [
+        { id: "birriatacos", fotos: {"3 ×": "assets/menu/birriatacos-3.webp", "4 ×": "assets/menu/birriatacos-4.webp", "6 ×": "assets/menu/birriatacos-6.webp", "12 ×": "assets/menu/birriatacos-12.webp", "8 ×": "assets/menu/birriatacos-8.webp"}, nombre: "Birriatacos", desc: "Birria de res y queso mozzarella en tortilla de maíz, con consomé de birria, cebolla y cilantro en tacita y salsas de la casa.", variantes: [
           ["3 ×", 2900], ["4 ×", 3700], ["6 ×", 5500], ["8 ×", 7000], ["10 ×", 8500], ["12 ×", 9900] ] },
         { id: "papas-tacos", nombre: "Adicionar papas", precio: 990 },
       ],
