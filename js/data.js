@@ -81,7 +81,7 @@ window.LB = {
       items: [
         { id: "birriaramen", foto: "assets/menu/birriaramen.webp", nombre: "Birriaramen", desc: "Fideos tipo ramen cocidos en nuestro consomé, con birria de res y queso mozzarella. Lleva cebolla, cilantro, limón y salsa en tacita.", precio: 3500 },
         { id: "platanos-goat", foto: "assets/menu/platanos-goat.webp", nombre: "Plátanos GOAT", desc: "Plátanos tostados con frijoles molidos de la casa, birria, mozzarella y salsas de la casa. Elegí el topping: ensalada de repollo, pico de gallo o guacamole.", precio: 3500 },
-        { id: "birriaempanada", nombre: "Birriaempanada", desc: "Empanada rellena de birria de res y queso mozzarella, con papas, consomé de birria, salsa de la casa y salsita picante.", precio: 3500 },
+        { id: "birriaempanada", foto: "assets/menu/birriaempanada.webp", nombre: "Birriaempanada", desc: "Empanada rellena de birria de res y queso mozzarella, con papas, consomé de birria, salsa de la casa y salsita picante.", precio: 3500 },
         { id: "birriarice", foto: "assets/menu/birriarice.webp", nombre: "Birriarice", desc: "Arroz con birria y lomito de res. Incluye 2 acompañamientos a escoger: papas, guacamole, frijoles, ensalada, salsas, consomé de birria o tortilla chips.", precio: 3500 },
         { id: "birriapatacones", foto: "assets/menu/birriapatacones.webp", nombre: "Birriapatacones", desc: "Canastas de patacón sobre chips de plátano, rellenas de birria, frijoles y queso mozzarella, con guacamole, pico de gallo, coleslaw y salsas de la casa.", precio: 4200 },
       ],
