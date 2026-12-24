@@ -207,6 +207,8 @@
   const total = () => lines().reduce((s, [, l]) => s + l.precio * l.qty, 0);
   const count = () => lines().reduce((s, [, l]) => s + l.qty, 0);
 
+  // El comprobante se pide solo al recoger: en exprés el total se confirma antes por WhatsApp.
+  const pideComprobante = () => metodoPago() === "sinpe" && !$("#e-expres").checked;
   const PAGO_TXT = { efectivo: "Efectivo", sinpe: "SINPE Móvil", tarjeta: "Tarjeta" };
   const metodoPago = () => ($('input[name="pago"]:checked') || {}).value || "";
   // Solo se pregunta en exprés: es para que el repartidor lleve el vuelto.
@@ -230,7 +232,7 @@
     const pago = metodoPago();
     if (pago) {
       const pagaCon = pago === "efectivo" ? montoEfectivo() : null;
-      const conComp = pago === "sinpe" && numero ? " (ya adjunté el comprobante en la página)" : "";
+      const conComp = pago !== "sinpe" ? "" : expres ? " (pago cuando me confirmen el total)" : numero ? " (ya adjunté el comprobante en la página)" : "";
       out.push(`Pago: ${PAGO_TXT[pago]}${pagaCon ? ` (pago con ${crc(pagaCon)})` : ""}${conComp}`);
     }
     if (nota) out.push(`Nota: ${nota}`);
@@ -283,8 +285,7 @@
     const monto = `<strong>${crc(total())}</strong>`;
     $("#comp-datos").innerHTML = (numero
       ? `Hacé el SINPE por ${monto} al <strong>${esc(numero)}</strong>${titular ? `, a nombre de ${esc(titular)},` : ""} y adjuntá el comprobante.`
-      : `Hacé el SINPE por ${monto} y adjuntá el comprobante. ¿No tenés el número? <a href="${waLink(`Hola ${N.nombre}, ¿a qué número les hago el SINPE?`)}" target="_blank" rel="noopener">Pedilo por WhatsApp</a>.`)
-      + ($("#e-expres").checked ? " El costo del exprés va aparte: te lo confirmamos por WhatsApp." : "");
+      : `Hacé el SINPE por ${monto} y adjuntá el comprobante. ¿No tenés el número? <a href="${waLink(`Hola ${N.nombre}, ¿a qué número les hago el SINPE?`)}" target="_blank" rel="noopener">Pedilo por WhatsApp</a>.`);
   }
   function errorComp(msg) {
     $("#comp-field").classList.toggle("falta", !!msg);
@@ -413,7 +414,7 @@
       $("#pago").classList.add("falta"); $("#pago").scrollIntoView({ block: "center" });
       toast("Elegí cómo vas a pagar"); return;
     }
-    const sinpe = metodoPago() === "sinpe";
+    const sinpe = pideComprobante();
     if (sinpe && !COMP) {
       errorComp("Adjuntá el comprobante del SINPE para enviar el pedido."); $("#comp-field").scrollIntoView({ block: "center" });
       $("#f-comp").focus({ preventScroll: true });
@@ -468,7 +469,8 @@
     $("#p-tarjeta-nota").hidden = !expres;
     if (expres && $("#p-tarjeta").checked) $("#p-tarjeta").checked = false;
     $("#paga-con-field").hidden = !(expres && metodoPago() === "efectivo");
-    $("#comp-field").hidden = metodoPago() !== "sinpe";
+    $("#comp-field").hidden = !pideComprobante();
+    $("#sinpe-expres").hidden = !(expres && metodoPago() === "sinpe");
     if (metodoPago()) $("#pago").classList.remove("falta");
     render();
   });

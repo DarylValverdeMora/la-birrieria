@@ -1,11 +1,11 @@
 
 -- =====================================================================
--- Comprobante de SINPE Móvil (obligatorio en pedidos web que pagan con SINPE)
+-- Comprobante de SINPE Móvil (obligatorio en pedidos web para recoger que pagan con SINPE)
+-- En exprés no se pide: el total se confirma por WhatsApp y el cliente paga después.
 -- El cliente adjunta la foto o el PDF; el personal lo revisa en el panel y lo
 -- marca como verificado o rechazado. Los archivos son PRIVADOS: solo el personal
 -- con sesión puede abrirlos, y se borran a los 90 días.
--- Correr DESPUÉS de ubicacion.sql, justo antes de publicar la página nueva
--- (la página vieja no manda comprobante y sus pedidos con SINPE se rechazarían).
+-- Correr DESPUÉS de ubicacion.sql.
 -- Se puede volver a correr sin problema.
 -- =====================================================================
 
@@ -108,7 +108,7 @@ begin
   if v_pago is distinct from 'sinpe' and v_comp is not null then
     raise exception 'El comprobante es solo para pagos con SINPE Móvil.';
   end if;
-  if v_pago = 'sinpe' then
+  if v_pago = 'sinpe' and (p_entrega = 'recojo' or v_comp is not null) then
     if v_comp is null then raise exception 'Adjuntá el comprobante del SINPE Móvil.'; end if;
     -- Reintento tras un corte de internet: el pedido ya entró, se devuelve el mismo número.
     return query select p.numero, p.subtotal from pedidos p

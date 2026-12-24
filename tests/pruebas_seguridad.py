@@ -72,6 +72,9 @@ T = [
  ("Admin sin edita_menu NO edita menú", "authenticated", ADMIN, "select actualizar_menu('taquiza',1,true)", "deny"),
  # Comprobante de SINPE
  ("Anónimo NO paga con SINPE sin comprobante", "anon", None, sinpe("null"), "deny"),
+ ("Pasan 11 minutos (para no topar con el límite de 5 pedidos)", "postgres", None, "update pedidos set creado=creado-interval '11 minutes'", "ok"),
+ ("Anónimo pide exprés con SINPE sin comprobante", "anon", None, f"select numero from crear_pedido_web('{ITEM}','Ana','expres','x','','88881234','sinpe',null,9.91,-83.69)", "ok"),
+ ("Exprés con SINPE queda sin comprobante", "authenticated", COCINA, "select 1/count(*) from pedidos where entrega='expres' and metodo_pago='sinpe' and comprobante is null and comprobante_estado is null", "ok"),
  ("Anónimo NO usa un comprobante que no subió", "anon", None, sinpe(f"'{COMP3}'"), "deny"),
  ("Anónimo sube su comprobante", "anon", None, sube(COMP1), "ok"),
  ("Anónimo NO sube con nombre inventado", "anon", None, sube("../hola.jpg"), "deny"),
