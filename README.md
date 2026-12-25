@@ -6,7 +6,7 @@ Sitio estático: HTML + CSS + JS vanilla. Sin build.
 - `css/styles.css` — tokens de marca arriba (colores y fuentes)
 - `js/data.js` — TODO el contenido editable: contacto, horario, menú y precios
 - `js/app.js` — menú interactivo, pedido por WhatsApp, estado abierto/cerrado
-- `assets/` — logo y fotos (WebP)
+- `assets/` — logo y fotos (WebP). Las del menú van en `assets/menu/` y se agregan con `python3 scripts/foto.py <archivo> <id> [--variante "3 ×"]`
 
 Buscá `[PLACEHOLDER]` para ver lo que falta confirmar con el dueño.
 

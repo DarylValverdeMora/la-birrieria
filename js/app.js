@@ -55,6 +55,12 @@
   const mid = (id, v) => (v ? `${id}|${v}` : id);
   let PAUSA = null;                                // mensaje si los pedidos web están pausados
 
+  // Foto del producto (opcional): el nombre va al lado, por eso no se repite en el alt.
+  const claseFoto = (it) => (it.foto ? " con-foto" : "");
+  const foto = (it) => (it.foto ? `<img class="it-foto" src="${esc(it.foto)}" alt="" width="480" height="480" loading="lazy" decoding="async">` : "");
+
+  const fotoVar = (it, v) => (it.fotos && it.fotos[v] ? `<img class="var-foto" src="${esc(it.fotos[v])}" alt="" width="480" height="480" loading="lazy" decoding="async">` : "");
+
   function pintarMenu() {
     $("#favs").innerHTML = favoritos.map((f, i) => {
       const it = index[f.id];
@@ -79,22 +85,28 @@
       ${c.nota ? `<p class="block-note">${esc(c.nota)}</p>` : ""}
       <ul class="items">
         ${c.items.map((it) => it.variantes ? `
-          <li class="it" data-txt="${esc((it.nombre + " " + c.titulo).toLowerCase())}">
+          <li class="it${claseFoto(it)}" data-txt="${esc((it.nombre + " " + c.titulo).toLowerCase())}">
+            ${foto(it)}
+            <div class="it-body">
             <div class="it-row"><span class="it-name">${esc(it.nombre)}</span></div>
             ${it.desc ? `<p class="it-desc">${esc(it.desc)}</p>` : ""}
-            <div class="vars">
+            </div>
+            <div class="vars${it.fotos ? " con-fotos" : ""}">
               ${it.variantes.map(([v, p]) => AGOTADO.has(mid(it.id, v))
-                ? `<button class="var off" type="button" disabled aria-label="${esc(it.nombre)} ${esc(v)}: agotado"><b>${esc(v)}</b><span>Agotado</span></button>`
-                : `<button class="var" type="button" data-add="${it.id}" data-var="${esc(v)}" aria-label="Agregar ${esc(it.nombre)} ${esc(v)} por ${crc(p)}"><b>${esc(v)}</b><span>${crc(p)}</span></button>`).join("")}
+                ? `<button class="var off" type="button" disabled aria-label="${esc(it.nombre)} ${esc(v)}: agotado">${fotoVar(it, v)}<b>${esc(v)}</b><span>Agotado</span></button>`
+                : `<button class="var" type="button" data-add="${it.id}" data-var="${esc(v)}" aria-label="Agregar ${esc(it.nombre)} ${esc(v)} por ${crc(p)}">${fotoVar(it, v)}<b>${esc(v)}</b><span>${crc(p)}</span></button>`).join("")}
             </div>
           </li>` : `
-          <li class="it${AGOTADO.has(it.id) ? " off" : ""}" data-txt="${esc((it.nombre + " " + c.titulo + " " + (it.desc || "")).toLowerCase())}">
+          <li class="it${claseFoto(it)}${AGOTADO.has(it.id) ? " off" : ""}" data-txt="${esc((it.nombre + " " + c.titulo + " " + (it.desc || "")).toLowerCase())}">
+            ${foto(it)}
+            <div class="it-body">
             <div class="it-row">
               <span class="it-name">${esc(it.nombre)}</span><span class="dots"></span>
               <span class="it-price">${AGOTADO.has(it.id) ? "Agotado" : crc(it.precio)}</span>
               ${AGOTADO.has(it.id) ? `<span class="add add-off" aria-hidden="true">–</span>` : `<button class="add" type="button" data-add="${it.id}" aria-label="Agregar ${esc(it.nombre)}">+</button>`}
             </div>
             ${it.desc ? `<p class="it-desc">${esc(it.desc)}</p>` : ""}
+            </div>
           </li>`).join("")}
       </ul>
       ${menu[i + 1] ? `<button class="next-cat" type="button" data-cat="${menu[i + 1].id}">Seguir con ${esc(menu[i + 1].titulo)} →</button>` : ""}
