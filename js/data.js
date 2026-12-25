@@ -194,10 +194,15 @@ window.LB = {
     },
     {
       id: "refrescos", titulo: "Refrescos",
-      nota: "Gaseosas y tés fríos.",
+      nota: "Escogé el sabor y el tamaño.",
       items: [
-        { id: "refresco", nombre: "Refresco", variantes: [
-          ["250 ml", 400], ["355 ml", 700], ["600 ml", 1000], ["1,5 L", 1600], ["2,5 L", 1800] ] },
+        { id: "coca-cola", fotos: {"250 ml": "assets/menu/coca-cola-250-ml.webp", "355 ml": "assets/menu/coca-cola-355-ml.webp", "600 ml": "assets/menu/coca-cola-600-ml.webp", "1,5 L": "assets/menu/coca-cola-1-5-l.webp"}, nombre: "Coca-Cola", variantes: [["250 ml", 400], ["355 ml", 700], ["600 ml", 1000], ["1,5 L", 1600] ] },
+        { id: "coca-cola-sin-azucar", fotos: {"250 ml": "assets/menu/coca-cola-sin-azucar-250-ml.webp", "355 ml": "assets/menu/coca-cola-sin-azucar-355-ml.webp", "600 ml": "assets/menu/coca-cola-sin-azucar-600-ml.webp"}, nombre: "Coca-Cola sin azúcar", variantes: [["250 ml", 400], ["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "fanta-naranja", fotos: {"355 ml": "assets/menu/fanta-naranja-355-ml.webp", "600 ml": "assets/menu/fanta-naranja-600-ml.webp"}, nombre: "Fanta naranja", variantes: [["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "fanta-uva", fotos: {"355 ml": "assets/menu/fanta-uva-355-ml.webp", "600 ml": "assets/menu/fanta-uva-600-ml.webp"}, nombre: "Fanta uva", variantes: [["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "fanta-kolita", fotos: {"355 ml": "assets/menu/fanta-kolita-355-ml.webp", "600 ml": "assets/menu/fanta-kolita-600-ml.webp"}, nombre: "Fanta kolita", variantes: [["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "ginger-ale", fotos: {"355 ml": "assets/menu/ginger-ale-355-ml.webp", "600 ml": "assets/menu/ginger-ale-600-ml.webp"}, nombre: "Canada Dry ginger ale", variantes: [["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "refresco", nombre: "Refresco grande", variantes: [["2,5 L", 1800] ] },
       ],
     },
   ],

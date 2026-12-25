@@ -262,7 +262,22 @@ insert into public.menu (id, item_id, variante, categoria, nombre, precio, orden
   ('refresco|355 ml', 'refresco', '355 ml', 'Refrescos', 'Refresco', 700, 680),
   ('refresco|600 ml', 'refresco', '600 ml', 'Refrescos', 'Refresco', 1000, 690),
   ('refresco|1,5 L', 'refresco', '1,5 L', 'Refrescos', 'Refresco', 1600, 700),
-  ('refresco|2,5 L', 'refresco', '2,5 L', 'Refrescos', 'Refresco', 1800, 710)
+  ('refresco|2,5 L', 'refresco', '2,5 L', 'Refrescos', 'Refresco', 1800, 710),
+  ('coca-cola|250 ml', 'coca-cola', '250 ml', 'Refrescos', 'Coca-Cola', 400, 711),
+  ('coca-cola|355 ml', 'coca-cola', '355 ml', 'Refrescos', 'Coca-Cola', 700, 712),
+  ('coca-cola|600 ml', 'coca-cola', '600 ml', 'Refrescos', 'Coca-Cola', 1000, 713),
+  ('coca-cola|1,5 L', 'coca-cola', '1,5 L', 'Refrescos', 'Coca-Cola', 1600, 714),
+  ('coca-cola-sin-azucar|250 ml', 'coca-cola-sin-azucar', '250 ml', 'Refrescos', 'Coca-Cola sin azúcar', 400, 715),
+  ('coca-cola-sin-azucar|355 ml', 'coca-cola-sin-azucar', '355 ml', 'Refrescos', 'Coca-Cola sin azúcar', 700, 716),
+  ('coca-cola-sin-azucar|600 ml', 'coca-cola-sin-azucar', '600 ml', 'Refrescos', 'Coca-Cola sin azúcar', 1000, 717),
+  ('fanta-naranja|355 ml', 'fanta-naranja', '355 ml', 'Refrescos', 'Fanta naranja', 700, 718),
+  ('fanta-naranja|600 ml', 'fanta-naranja', '600 ml', 'Refrescos', 'Fanta naranja', 1000, 719),
+  ('fanta-uva|355 ml', 'fanta-uva', '355 ml', 'Refrescos', 'Fanta uva', 700, 720),
+  ('fanta-uva|600 ml', 'fanta-uva', '600 ml', 'Refrescos', 'Fanta uva', 1000, 721),
+  ('fanta-kolita|355 ml', 'fanta-kolita', '355 ml', 'Refrescos', 'Fanta kolita', 700, 722),
+  ('fanta-kolita|600 ml', 'fanta-kolita', '600 ml', 'Refrescos', 'Fanta kolita', 1000, 723),
+  ('ginger-ale|355 ml', 'ginger-ale', '355 ml', 'Refrescos', 'Canada Dry ginger ale', 700, 724),
+  ('ginger-ale|600 ml', 'ginger-ale', '600 ml', 'Refrescos', 'Canada Dry ginger ale', 1000, 725)
 on conflict (id) do update set item_id = excluded.item_id, variante = excluded.variante, categoria = excluded.categoria, nombre = excluded.nombre, precio = excluded.precio, orden = excluded.orden;
 
 -- =====================================================================
