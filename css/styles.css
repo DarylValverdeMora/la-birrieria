@@ -544,3 +544,10 @@ p { margin: 0; }
 .var-foto { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; margin-bottom: 8px; border-bottom: 2px solid var(--tinta); }
 @media (min-width: 768px) { .vars.con-fotos { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
 .con-fotos .var:not(:has(.var-foto)) { align-content: center; padding-block: 10px; }
+
+/* Productos con una foto por tipo (birria o pollo) */
+.tipos { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 12px; margin-top: 12px; }
+.tipos figure { margin: 0; }
+.tipos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 2px solid var(--tinta); background: var(--crema); }
+.tipos figcaption { margin-top: 6px; font-size: .88rem; color: var(--suave); }
+.tipos b { display: block; color: var(--texto); }

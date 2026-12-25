@@ -59,6 +59,7 @@
   const claseFoto = (it) => (it.foto ? " con-foto" : "");
   const foto = (it) => (it.foto ? `<img class="it-foto" src="${esc(it.foto)}" alt="" width="480" height="480" loading="lazy" decoding="async">` : "");
 
+  const fotosTipo = (it) => (it.tipos ? `<div class="tipos">${it.tipos.map(([n, d, src]) => `<figure><img src="${esc(src)}" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption><b>${esc(n)}</b>${esc(d)}</figcaption></figure>`).join("")}</div>` : "");
   const fotoVar = (it, v) => (it.fotos && it.fotos[v] ? `<img class="var-foto" src="${esc(it.fotos[v])}" alt="" width="480" height="480" loading="lazy" decoding="async">` : "");
 
   function pintarMenu() {
@@ -91,6 +92,7 @@
             <div class="it-row"><span class="it-name">${esc(it.nombre)}</span></div>
             ${it.desc ? `<p class="it-desc">${esc(it.desc)}</p>` : ""}
             </div>
+            ${fotosTipo(it)}
             <div class="vars${it.fotos ? " con-fotos" : ""}">
               ${it.variantes.map(([v, p]) => AGOTADO.has(mid(it.id, v))
                 ? `<button class="var off" type="button" disabled aria-label="${esc(it.nombre)} ${esc(v)}: agotado">${fotoVar(it, v)}<b>${esc(v)}</b><span>Agotado</span></button>`

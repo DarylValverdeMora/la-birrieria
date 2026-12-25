@@ -56,6 +56,7 @@ window.LB = {
     },
   ],
 
+  // tipos: [nombre, detalle, foto] cuando un producto se pide de más de una forma al mismo precio.
   // foto: la del producto; fotos: una por tamaño. Opcionales y cuadradas; se preparan y se agregan con scripts/foto.py.
   menu: [
     {
@@ -71,7 +72,7 @@ window.LB = {
       id: "quesabirrias", titulo: "Quesabirrias o Quesacrispys",
       nota: "Tortilla de trigo, birria de res o pollo crispy, queso mozzarella y acompañamientos. Adiciona papas por ₡990.",
       items: [
-        { id: "quesabirrias", foto: "assets/menu/quesabirrias.webp", nombre: "Quesabirrias / Quesacrispys", desc: "Tortillas de trigo con birria (o pollo mechado, indicalo en el pedido) y queso mozzarella, con consomé de birria, cebolla, cilantro, limón y salsas de la casa.", variantes: [
+        { id: "quesabirrias", nombre: "Quesabirrias / Quesacrispys", tipos: [["Quesabirrias", "De birria", "assets/menu/quesabirrias.webp"], ["Quesacrispys", "De pollo", "assets/menu/quesacrispys.webp"]], desc: "Tortillas de trigo con birria (o pollo mechado, indicalo en el pedido) y queso mozzarella, con consomé de birria, cebolla, cilantro, limón y salsas de la casa.", variantes: [
           ["4 ×", 2800], ["6 ×", 3800], ["8 ×", 4800], ["10 ×", 5800] ] },
         { id: "papas-quesas", nombre: "Adicionar papas", precio: 990 },
       ],
