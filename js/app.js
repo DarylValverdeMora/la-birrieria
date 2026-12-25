@@ -52,14 +52,15 @@
   const index = {};
   menu.forEach((c) => c.items.forEach((it) => (index[it.id] = it)));
   const AGOTADO = new Set();                       // ids del menú: item o item|variante
-  const mid = (id, v) => (v ? `${id}|${v}` : id);
+  // "Con papas" usa el id que ya tenía el combo, para no perder su historial de pedidos.
+  const MISMO_ID = { "birriatacos-junior|Con papas": "birriatacos-junior" };
+  const mid = (id, v) => (v ? MISMO_ID[`${id}|${v}`] || `${id}|${v}` : id);
   let PAUSA = null;                                // mensaje si los pedidos web están pausados
 
   // Foto del producto (opcional): el nombre va al lado, por eso no se repite en el alt.
   const claseFoto = (it) => (it.foto ? " con-foto" : "");
   const foto = (it) => (it.foto ? `<img class="it-foto" src="${esc(it.foto)}" alt="" width="480" height="480" loading="lazy" decoding="async">` : "");
 
-  const fotosTipo = (it) => (it.tipos ? `<div class="tipos">${it.tipos.map(([n, d, src]) => `<figure><img src="${esc(src)}" alt="" width="480" height="480" loading="lazy" decoding="async"><figcaption><b>${esc(n)}</b>${esc(d)}</figcaption></figure>`).join("")}</div>` : "");
   const fotoVar = (it, v) => (it.fotos && it.fotos[v] ? `<img class="var-foto" src="${esc(it.fotos[v])}" alt="" width="480" height="480" loading="lazy" decoding="async">` : "");
 
   function pintarMenu() {
@@ -92,7 +93,6 @@
             <div class="it-row"><span class="it-name">${esc(it.nombre)}</span></div>
             ${it.desc ? `<p class="it-desc">${esc(it.desc)}</p>` : ""}
             </div>
-            ${fotosTipo(it)}
             <div class="vars${it.fotos ? " con-fotos" : ""}">
               ${it.variantes.map(([v, p]) => AGOTADO.has(mid(it.id, v))
                 ? `<button class="var off" type="button" disabled aria-label="${esc(it.nombre)} ${esc(v)}: agotado">${fotoVar(it, v)}<b>${esc(v)}</b><span>Agotado</span></button>`
@@ -385,7 +385,7 @@
         signal: ctrl.signal,
         headers: { "Content-Type": "application/json", apikey: SB.key },
         body: JSON.stringify({
-          p_items: lines().map(([, l]) => ({ id: l.variante ? `${l.id}|${l.variante}` : l.id, cantidad: l.qty })),
+          p_items: lines().map(([, l]) => ({ id: mid(l.id, l.variante), cantidad: l.qty })),
           p_cliente: $("#f-nombre").value.trim(),
           p_entrega: expres ? "expres" : "recojo",
           p_direccion: expres ? $("#f-dir").value.trim() : "",
