@@ -52,7 +52,9 @@
   const index = {};
   menu.forEach((c) => c.items.forEach((it) => (index[it.id] = it)));
   const AGOTADO = new Set();                       // ids del menú: item o item|variante
-  const mid = (id, v) => (v ? `${id}|${v}` : id);
+  // "Con papas" usa el id que ya tenía el combo, para no perder su historial de pedidos.
+  const MISMO_ID = { "birriatacos-junior|Con papas": "birriatacos-junior" };
+  const mid = (id, v) => (v ? MISMO_ID[`${id}|${v}`] || `${id}|${v}` : id);
   let PAUSA = null;                                // mensaje si los pedidos web están pausados
 
   // Foto del producto (opcional): el nombre va al lado, por eso no se repite en el alt.
@@ -383,7 +385,7 @@
         signal: ctrl.signal,
         headers: { "Content-Type": "application/json", apikey: SB.key },
         body: JSON.stringify({
-          p_items: lines().map(([, l]) => ({ id: l.variante ? `${l.id}|${l.variante}` : l.id, cantidad: l.qty })),
+          p_items: lines().map(([, l]) => ({ id: mid(l.id, l.variante), cantidad: l.qty })),
           p_cliente: $("#f-nombre").value.trim(),
           p_entrega: expres ? "expres" : "recojo",
           p_direccion: expres ? $("#f-dir").value.trim() : "",

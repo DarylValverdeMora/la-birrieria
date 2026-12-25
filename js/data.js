@@ -64,6 +64,7 @@ window.LB = {
       items: [
         { id: "birriatacos", fotos: {"3 ×": "assets/menu/birriatacos-3.webp", "4 ×": "assets/menu/birriatacos-4.webp", "6 ×": "assets/menu/birriatacos-6.webp", "12 ×": "assets/menu/birriatacos-12.webp", "8 ×": "assets/menu/birriatacos-8.webp"}, nombre: "Birriatacos", desc: "Birria de res y queso mozzarella en tortilla de maíz, con consomé de birria, cebolla y cilantro en tacita y salsas de la casa.", variantes: [
           ["3 ×", 2900], ["4 ×", 3700], ["6 ×", 5500], ["8 ×", 7000], ["10 ×", 8500], ["12 ×", 9900] ] },
+        { id: "tacos-pollo", foto: "assets/menu/tacos-pollo.webp", nombre: "Tacos de pollo x4", desc: "4 tacos de pollo en tortilla de maíz, con queso mozzarella y acompañamientos.", precio: 3990 },
         { id: "papas-tacos", nombre: "Adicionar papas", precio: 990 },
       ],
     },
@@ -71,7 +72,9 @@ window.LB = {
       id: "quesabirrias", titulo: "Quesabirrias o Quesacrispys",
       nota: "Tortilla de trigo, birria de res o pollo crispy, queso mozzarella y acompañamientos. Adiciona papas por ₡990.",
       items: [
-        { id: "quesabirrias", foto: "assets/menu/quesabirrias.webp", nombre: "Quesabirrias / Quesacrispys", desc: "Tortillas de trigo con birria (o pollo mechado, indicalo en el pedido) y queso mozzarella, con consomé de birria, cebolla, cilantro, limón y salsas de la casa.", variantes: [
+        { id: "quesabirrias", foto: "assets/menu/quesabirrias.webp", nombre: "Quesabirrias", desc: "Tortillas de trigo con birria de res y queso mozzarella, con consomé de birria, cebolla, cilantro, limón y salsas de la casa.", variantes: [
+          ["4 ×", 2800], ["6 ×", 3800], ["8 ×", 4800], ["10 ×", 5800] ] },
+        { id: "quesacrispys", foto: "assets/menu/quesacrispys.webp", nombre: "Quesacrispys", desc: "Tortillas de trigo con pollo y queso mozzarella, con consomé de birria, cebolla, cilantro, limón y salsas de la casa.", variantes: [
           ["4 ×", 2800], ["6 ×", 3800], ["8 ×", 4800], ["10 ×", 5800] ] },
         { id: "papas-quesas", nombre: "Adicionar papas", precio: 990 },
       ],
@@ -121,22 +124,22 @@ window.LB = {
         { id: "birrialdosas", foto: "assets/menu/birrialdosas.webp", nombre: "Birrialdosas", desc: "Nachos con birria, salsa de queso y salsas de la casa, con consomé en tacita y pico de gallo o guacamole a escoger.", precio: 2900 },
         { id: "nuggets-papas", foto: "assets/menu/nuggets-papas.webp", nombre: "Nuggets con papas", desc: "9 a 10 nuggets de pechuga con papas y dos salsas a escoger.", precio: 3990 },
         { id: "birriafries", foto: "assets/menu/birriafries.webp", nombre: "Birriafries", desc: "Papas a la francesa con birria de res y mozzarella, con consomé de birria, cebolla, cilantro, limón y salsa de la casa.", precio: 3990 },
-        { id: "salchibirria", foto: "assets/menu/salchibirria.webp", nombre: "Salchibirria o Salchicrispy", desc: "Salchibirria: papas, salchicha, birria, salsa de queso, salsas de la casa y pico de gallo. Salchicrispy: papas, nuggets, salsa de queso, pico de gallo y salsas de la casa.", precio: 3990 },
+        { id: "salchibirria", foto: "assets/menu/salchibirria.webp", nombre: "Salchibirria o Salchicrispy", desc: "Salchibirria: papas, salchicha, birria, salsa de queso, salsas de la casa y pico de gallo. Salchicrispy: papas, salchicha, nuggets, salsa de queso, pico de gallo y salsas de la casa.", precio: 3990 },
         { id: "papas-rancheras", foto: "assets/menu/papas-rancheras.webp", nombre: "Papas rancheras", desc: "Papas a la francesa con salsa de queso, mozzarella, carne molida, tocineta, cebollino y natilla.", precio: 4500 },
         { id: "birriafries-grandes", foto: "assets/menu/birriafries-grandes.webp", nombre: "Birriafries grandes", desc: "Porción grande de papas con birria de res, mozzarella y salsas de la casa, con consomé, cebolla, cilantro y limón.", precio: 4990 },
         { id: "papas-goat", foto: "assets/menu/papas-goat.webp", nombre: "Papas GOAT", desc: "Papas grandes con birria de res, frijoles molidos, mozzarella, cheddar, tocineta, guacamole, pico de gallo, salsas de la casa y cebollín.", precio: 6500 },
         { id: "chicken-pizza-fries", foto: "assets/menu/chicken-pizza-fries.webp", nombre: "Chicken Pizza Fries", desc: "Papas a la francesa con salsa pizza, mozzarella, cheddar, nuggets, salami, tocineta, pepperoni, salsas de la casa y cebollín.", precio: 6500 },
-        { id: "big-papa-nachos", foto: "assets/menu/big-papa-nachos.webp", nombre: "Big Papa Nachos", desc: "Nachos alrededor y papas al centro, con doble carne molida, tocineta, salsa de queso, lechuga, pico de gallo, salsas de la casa y natilla.", precio: 6500 },
+        { id: "big-papa-nachos", foto: "assets/menu/big-papa-nachos.webp", nombre: "Big Papa Nachos", desc: "Nachos grandes: nachos alrededor y papas al centro, con doble carne molida, tocineta, salsa de queso, lechuga, pico de gallo, salsas de la casa y natilla.", precio: 6500 },
       ],
     },
     {
       id: "combos-personales", titulo: "Combos personales",
-      nota: "Incluyen papas y refresco de 250 ml.",
+      nota: "Incluyen refresco de 250 ml.",
       items: [
         { id: "combo-personal", foto: "assets/menu/combo-personal.webp", nombre: "Combo de personal", precio: 5500,
           desc: "2 birriatacos + 2 quesabirrias + birriafries + refresco y acompañamientos." },
-        { id: "birriatacos-junior", foto: "assets/menu/birriatacos-junior.webp", nombre: "Birriatacos Junior", precio: 3500,
-          desc: "3 birriatacos + papas + refresco y acompañamientos." },
+        { id: "birriatacos-junior", foto: "assets/menu/birriatacos-junior.webp", nombre: "Birriatacos Junior", variantes: [["Con papas", 3500], ["Con guacamole", 3500]],
+          desc: "3 birriatacos + papas o guacamole + refresco y acompañamientos." },
         { id: "quesas-junior", foto: "assets/menu/quesas-junior.webp", nombre: "Quesas Junior", precio: 3500,
           desc: "4 quesabirrias + papas + refresco y acompañamientos." },
       ],
@@ -145,7 +148,7 @@ window.LB = {
       id: "compartir", titulo: "Combos para compartir",
       nota: "Para 3 a 4 personas.",
       items: [
-        { id: "taquiza", foto: "assets/menu/taquiza.webp", nombre: "Taquiza", precio: 11000, desc: "14 birriatacos + papas y acompañamientos. En dos bandejas, para 3 o 4 personas." },
+        { id: "taquiza", foto: "assets/menu/taquiza.webp", nombre: "Taquiza", precio: 10900, desc: "14 birriatacos + papas y acompañamientos. En dos bandejas, para 3 o 4 personas." },
         { id: "combo-quesas", foto: "assets/menu/combo-quesas.webp", nombre: "Combo Quesas", precio: 11000, desc: "18 quesabirrias + papas y acompañamientos. En dos bandejas, para 3 o 4 personas." },
       ],
     },
@@ -191,10 +194,15 @@ window.LB = {
     },
     {
       id: "refrescos", titulo: "Refrescos",
-      nota: "Gaseosas y tés fríos.",
+      nota: "Escogé el sabor y el tamaño.",
       items: [
-        { id: "refresco", nombre: "Refresco", variantes: [
-          ["250 ml", 400], ["355 ml", 700], ["600 ml", 1000], ["1,5 L", 1600], ["2,5 L", 1800] ] },
+        { id: "coca-cola", fotos: {"250 ml": "assets/menu/coca-cola-250-ml.webp", "355 ml": "assets/menu/coca-cola-355-ml.webp", "600 ml": "assets/menu/coca-cola-600-ml.webp", "1,5 L": "assets/menu/coca-cola-1-5-l.webp"}, nombre: "Coca-Cola", variantes: [["250 ml", 400], ["355 ml", 700], ["600 ml", 1000], ["1,5 L", 1600] ] },
+        { id: "coca-cola-sin-azucar", fotos: {"250 ml": "assets/menu/coca-cola-sin-azucar-250-ml.webp", "355 ml": "assets/menu/coca-cola-sin-azucar-355-ml.webp", "600 ml": "assets/menu/coca-cola-sin-azucar-600-ml.webp"}, nombre: "Coca-Cola sin azúcar", variantes: [["250 ml", 400], ["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "fanta-naranja", fotos: {"355 ml": "assets/menu/fanta-naranja-355-ml.webp", "600 ml": "assets/menu/fanta-naranja-600-ml.webp"}, nombre: "Fanta naranja", variantes: [["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "fanta-uva", fotos: {"355 ml": "assets/menu/fanta-uva-355-ml.webp", "600 ml": "assets/menu/fanta-uva-600-ml.webp"}, nombre: "Fanta uva", variantes: [["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "fanta-kolita", fotos: {"355 ml": "assets/menu/fanta-kolita-355-ml.webp", "600 ml": "assets/menu/fanta-kolita-600-ml.webp"}, nombre: "Fanta kolita", variantes: [["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "ginger-ale", fotos: {"355 ml": "assets/menu/ginger-ale-355-ml.webp", "600 ml": "assets/menu/ginger-ale-600-ml.webp"}, nombre: "Canada Dry ginger ale", variantes: [["355 ml", 700], ["600 ml", 1000] ] },
+        { id: "refresco", nombre: "Refresco grande", variantes: [["2,5 L", 1800] ] },
       ],
     },
   ],

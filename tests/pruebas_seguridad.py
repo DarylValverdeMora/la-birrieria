@@ -92,7 +92,7 @@ T = [
  ("Cocina ve el comprobante", "authenticated", COCINA, f"select 1/count(*) from storage.objects where name='{COMP1}'", "ok"),
  ("Cocina NO cambia el estado directo (queda registro de quién)", "authenticated", COCINA, "update pedidos set comprobante_estado='verificado' returning 1", "deny"),
  ("Cocina NO borra un comprobante en uso", "authenticated", COCINA, f"delete from storage.objects where name='{COMP1}' returning 1", "vacio"),
- ("El pedido guarda monto, y hay uno solo", "authenticated", COCINA, f"select 1/(case when count(*)=1 and min(comprobante_monto)=11000 and min(comprobante_estado)='pendiente' then 1 else 0 end) from pedidos where comprobante='{COMP1}'", "ok"),
+ ("El pedido guarda monto, y hay uno solo", "authenticated", COCINA, f"select 1/(case when count(*)=1 and min(comprobante_monto)=10900 and min(comprobante_estado)='pendiente' then 1 else 0 end) from pedidos where comprobante='{COMP1}'", "ok"),
  ("Cocina verifica el comprobante", "authenticated", COCINA, f"select revisar_comprobante((select id from pedidos where comprobante='{COMP1}'), true)", "ok"),
  ("Queda quién lo verificó", "authenticated", COCINA, f"select 1/count(*) from pedidos where comprobante_estado='verificado' and comprobante_por='{COCINA}' and comprobante_revisado is not null", "ok"),
  # Limpieza (el dueño de la base envejece los datos)
@@ -108,7 +108,7 @@ for desc, role, uid, sql, exp in T:
     if exp=="ok": good = ok
     elif exp=="deny": good = not ok
     else: good = ok and out in ("", "0")
-    if desc.startswith("Anónimo NO manda precio") and ok: good = out.endswith("11000")
+    if desc.startswith("Anónimo NO manda precio") and ok: good = out.endswith("10900")
     fallos += not good
     print(("✅" if good else "❌"), desc, "" if good else f"  -> {out[:110]}")
 print(f"\n{len(T)-fallos}/{len(T)} pruebas bien")
