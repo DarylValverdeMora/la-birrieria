@@ -23,8 +23,9 @@ window.LB = {
     facebook: "", // [PLACEHOLDER] usuario de Facebook, si tienen
     tiktok: "", // [PLACEHOLDER] usuario de TikTok, si tienen
     direccion: "Frente al parquecito de La Dominica, Turrialba",
-    mapsUrl: "https://maps.app.goo.gl/UsgdoxPhNPQ6Hca86",
-    coords: { lat: 9.9107299, lng: -83.6896525 },
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=9.910777,-83.689678",
+    // Punto exacto del local. Es también el punto de partida de "Cómo llegar" en el panel; si cambia, cambiar también mapsUrl.
+    coords: { lat: 9.910777, lng: -83.689678 },
     horario: { abre: 11, cierra: 23, texto: "Todos los días · 11:00 a.m. – 11:00 p.m." },
     expres: "El costo del servicio exprés se confirma por WhatsApp según tu zona.", // sin zonas ni tarifas fijas por ahora
     pagos: "Efectivo, SINPE Móvil y tarjeta",
