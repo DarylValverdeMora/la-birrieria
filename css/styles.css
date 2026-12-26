@@ -229,7 +229,7 @@ p { margin: 0; }
 .add:active { transform: scale(.92); }
 .add.pop { animation: pop .35s ease; }
 @keyframes pop { 50% { transform: scale(1.3) rotate(90deg); } }
-.vars { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+.vars { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-top: 10px; }
 .var {
   display: grid; gap: 1px; text-align: left; cursor: pointer;
   border: 2px solid var(--tinta); border-radius: 10px; background: var(--crema); color: var(--texto);
@@ -239,7 +239,6 @@ p { margin: 0; }
 .var:active { transform: scale(.96); }
 .var b { font: 400 1.05rem var(--f-punch); }
 .var span { font: 400 .95rem var(--f-punch); color: var(--brasa); font-variant-numeric: tabular-nums; }
-.var .plus { position: absolute; }
 
 /* ---------- Pasos ---------- */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
@@ -649,3 +648,19 @@ p { margin: 0; }
   .final-foto { position: absolute; inset: 0 0 0 auto; width: 62%; height: auto; -webkit-mask-image: linear-gradient(to right, transparent, #000 48%); mask-image: linear-gradient(to right, transparent, #000 48%); }
   .final-foto::after { background: linear-gradient(to right, var(--fuego) 14%, #FFB48C 46%, #fff 70%); }
 }
+
+/* El + de cada tamaño: el botón completo agrega, el + lo deja claro. */
+.var:not(.off) { position: relative; padding-right: 40px; }
+.var-mas {
+  position: absolute; right: 8px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--fuego); color: var(--carbon); font: 400 1.15rem/1 var(--f-punch);
+}
+.con-fotos .var:not(.off) { padding-right: 0; }
+.con-fotos .var-mas { top: auto; bottom: 12px; margin: 0; }
+.con-fotos .var:not(.off) b, .con-fotos .var:not(.off) span { padding-right: 38px; }
+@media (max-width: 767.98px) {
+  .con-foto .vars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .con-fotos .var b, .con-fotos .var span { padding-left: 8px; }
+  .con-fotos .var-mas { right: 6px; }
+}
+@media (max-width: 359.98px) { .con-foto .var b { font-size: .92rem; } .con-foto .var:not(.off) { padding: 7px 34px 7px 8px; } .con-foto .var-mas { right: 5px; width: 26px; height: 26px; margin-top: -13px; } #refrescos .con-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

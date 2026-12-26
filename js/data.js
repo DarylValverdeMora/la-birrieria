@@ -114,7 +114,6 @@ window.LB = {
         { id: "beast-burger", foto: "assets/menu/beast-burger.webp", nombre: "Beast Burger", desc: "Torta de res casera con birria, mozzarella, queso americano, bacon, salsa especial, cebolla caramelizada, espinaca y pepinillos.", precio: 5500 },
         { id: "crispy-burger", foto: "assets/menu/crispy-burger.webp", nombre: "Crispy Burger", desc: "Pollo crispy con coleslaw, mozzarella, pepinillos, tocineta, queso americano y salsa de la casa. Con papas y mostaza miel.", precio: 5500 },
         { id: "torta-milanesa", foto: "assets/menu/torta-milanesa.webp", nombre: "Torta Milanesa", desc: "Sándwich grande de pollo frito con mozzarella, tocineta y mostaza miel sobre lechuga, cebolla caramelizada, jalapeños y aguacate. Con papas y salsa.", precio: 5500 },
-        { id: "cheese-steak", nombre: "Cheese Steak Sandwich", precio: 5500 },
         { id: "mini-burgers", foto: "assets/menu/mini-burgers.webp", nombre: "4 Mini Burgers", precio: 5990,
           desc: "2 de pollo (tipo Crispy Burger) y 2 de carne (tipo Beast Burger), con salsas de la casa y papas." },
       ],
