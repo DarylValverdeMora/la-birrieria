@@ -96,7 +96,7 @@
             <div class="vars${it.fotos ? " con-fotos" : ""}">
               ${it.variantes.map(([v, p]) => AGOTADO.has(mid(it.id, v))
                 ? `<button class="var off" type="button" disabled aria-label="${esc(it.nombre)} ${esc(v)}: agotado">${fotoVar(it, v)}<b>${esc(v)}</b><span>Agotado</span></button>`
-                : `<button class="var" type="button" data-add="${it.id}" data-var="${esc(v)}" aria-label="Agregar ${esc(it.nombre)} ${esc(v)} por ${crc(p)}">${fotoVar(it, v)}<b>${esc(v)}</b><span>${crc(p)}</span></button>`).join("")}
+                : `<button class="var" type="button" data-add="${it.id}" data-var="${esc(v)}" aria-label="Agregar ${esc(it.nombre)} ${esc(v)} por ${crc(p)}">${fotoVar(it, v)}<b>${esc(v)}</b><span>${crc(p)}</span><i class="var-mas" aria-hidden="true">+</i></button>`).join("")}
             </div>
           </li>` : `
           <li class="it${claseFoto(it)}${AGOTADO.has(it.id) ? " off" : ""}" data-txt="${esc((it.nombre + " " + c.titulo + " " + (it.desc || "")).toLowerCase())}">
