@@ -1,20 +1,35 @@
 # Pruebas de seguridad por rol. Uso: python3 tests/pruebas_seguridad.py <socket_dir> <port>
 # Antes, en un Postgres vacío: tests/base_local.sql y luego los scripts de supabase/ en orden
-# (schema, etapa3, etapa3b, etapa4, seguridad, advisor, pago, ubicacion, comprobante).
+# (schema, etapa3, etapa3b, etapa4, seguridad, advisor, pago, ubicacion, comprobante, horario).
 import subprocess, sys
 D, PORT = sys.argv[1], sys.argv[2]
 ADMIN, COCINA, INTRUSO = ('aaaaaaaa-0000-0000-0000-000000000001','aaaaaaaa-0000-0000-0000-000000000002','aaaaaaaa-0000-0000-0000-000000000003')
 def run(role, uid, sql):
     pre = f"set role {role};" + (f"set request.jwt.claim.sub='{uid}';" if uid else "")
     r = subprocess.run(["psql","-h",D,"-p",PORT,"-U","postgres","-v","ON_ERROR_STOP=1","-qtAc",pre+sql],capture_output=True,text=True)
-    return r.returncode==0, (r.stdout.strip() or r.stderr.strip().splitlines()[-1] if (r.stdout.strip() or r.stderr.strip()) else "")
+    return r.returncode==0, (r.stdout.strip() or " ".join(r.stderr.split()))
 ITEM='[{"id":"taquiza","cantidad":1}]'
 COMP1, COMP2, COMP3 = (f"{n}1111111-1111-4111-8111-111111111111.jpg" for n in "123")
 def sinpe(comp, tel="88881234"):
     return f"select numero from crear_pedido_web('{ITEM}','Ana','recojo','','','{tel}','sinpe',null,null,null,{comp})"
 def sube(nombre, bodega="comprobantes"):
     return f"insert into storage.objects(bucket_id,name) values('{bodega}','{nombre}')"
+def en_horario(momento):
+    return f"select 1/(case when web_en_horario('{momento}') then 1 else 0 end)"
+def horario_fijo(abierto):
+    return f"create or replace function web_en_horario(p_momento timestamptz default now()) returns boolean language sql stable as 'select {abierto}'"
 T = [
+ # Horario (hora de Costa Rica, UTC-6)
+ ("Cerrado a las 10:59 a.m.", "postgres", None, en_horario("2026-12-26 10:59:59-06"), "deny"),
+ ("Abierto a las 11 a.m.", "postgres", None, en_horario("2026-12-26 11:00-06"), "ok"),
+ ("Abierto a las 10:59 p.m.", "postgres", None, en_horario("2026-12-26 22:59-06"), "ok"),
+ ("Abierto en los 5 minutos de gracia", "postgres", None, en_horario("2026-12-26 23:04-06"), "ok"),
+ ("Cerrado a las 11:05 p.m.", "postgres", None, en_horario("2026-12-26 23:05-06"), "deny"),
+ ("Cerrado a las 3 a.m.", "postgres", None, en_horario("2026-12-26 03:00-06"), "deny"),
+ ("(Se simula cerrado)", "postgres", None, horario_fijo("false"), "ok"),
+ ("Anónimo NO pide con el local cerrado", "anon", None, f"select numero from crear_pedido_web('{ITEM}','Ana','recojo','','','88881234')", "cerrado"),
+ ("Cocina crea pedido de local con el local cerrado", "authenticated", COCINA, f"select numero from crear_pedido_local('local','Carlos','{ITEM}','','')", "ok"),
+ ("(Se simula abierto para el resto de las pruebas)", "postgres", None, horario_fijo("true"), "ok"),
  # (descripción, rol, uid, sql, esperado)  esperado: "ok" | "deny" | "vacio"
  ("Anónimo lee el menú", "anon", None, "select count(*) from menu", "ok"),
  ("Anónimo NO lee pedidos", "anon", None, "select count(*) from pedidos", "deny"),
@@ -107,6 +122,7 @@ for desc, role, uid, sql, exp in T:
     ok, out = run(role, uid, sql)
     if exp=="ok": good = ok
     elif exp=="deny": good = not ok
+    elif exp=="cerrado": good = not ok and "cerrado" in out
     else: good = ok and out in ("", "0")
     if desc.startswith("Anónimo NO manda precio") and ok: good = out.endswith("10900")
     fallos += not good

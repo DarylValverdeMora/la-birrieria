@@ -18,10 +18,10 @@
 
   /* ---------- Abierto / cerrado (hora de Costa Rica, UTC-6) ---------- */
   const crNow = () => { const d = new Date(Date.now() + (new Date().getTimezoneOffset() - 360) * 60000); return d; };
+  const enHorario = (d = crNow()) => { const h = d.getHours() + d.getMinutes() / 60; return h >= N.horario.abre && h < N.horario.cierra; };
   function updateStatus() {
     const d = crNow();
-    const h = d.getHours() + d.getMinutes() / 60;
-    const open = h >= N.horario.abre && h < N.horario.cierra;
+    const open = enHorario(d);
     $("#status").classList.toggle("is-open", open);
     $("#status-txt").textContent = open ? "Abierto ahora · cerramos a las 11 p.m." : "Cerrado ahora · abrimos a las 11 a.m.";
     const dias = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -30,7 +30,6 @@
       `<li class="${i === d.getDay() ? "today" : ""}"${i === d.getDay() ? ' aria-current="date"' : ""}><b>${dias[i]}</b>11–11</li>`).join("");
   }
   updateStatus();
-  setInterval(updateStatus, 60000);
 
   /* ---------- Cinta ---------- */
   const words = ["BIRRIATACOS", "QUESABIRRIAS", "BIRRIARAMEN", "BURRIPIZZA", "PAPAS GOAT", "CONSOMÉ", "MINI BURGERS", "BIRRIAFRIES"];
@@ -141,15 +140,19 @@
         });
         save(); pintarMenu(); render();
       }
-      if (Array.isArray(aj) && aj[0] && aj[0].pedidos_web === false) { PAUSA = aj[0].mensaje_pausa; mostrarPausa(); }
+      if (Array.isArray(aj) && aj[0] && aj[0].pedidos_web === false) { PAUSA = aj[0].mensaje_pausa; render(); }
     } catch {}
   }
 
-  function mostrarPausa() {
+  // Fuera de horario se puede armar el pedido, pero no enviarlo ni pagarlo. La base también lo revisa (horario.sql).
+  const bloqueado = () => !!PAUSA || !enHorario();
+  function pintarBloqueo() {
     const el = $("#pausa");
-    if (!el) return;
-    el.textContent = PAUSA; el.hidden = !PAUSA;
-    render();
+    const html = PAUSA ? esc(PAUSA)
+      : enHorario() ? ""
+      : `Ahora estamos cerrados. Tu pedido queda guardado en este dispositivo y lo podés enviar cuando abramos, a las 11 a.m.${metodoPago() === "sinpe" ? ` No hagás el SINPE todavía. ¿Ya lo hiciste? <a href="${waLink(message())}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.` : ""}`;
+    if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+    el.hidden = !html;
   }
 
   // Menú por pestañas: se ve una categoría a la vez; la búsqueda mira todo el menú.
@@ -273,11 +276,14 @@
     $("#empty").hidden = n > 0;
     $("#total").textContent = crc(total());
     pintarDatosSinpe();
+    pintarBloqueo();
+    const cerrado = bloqueado();
+    $("#comp-field").hidden = !pideComprobante() || cerrado;   // cerrado no se piden pagos
     const send = $("#send");
     const directo = pideComprobante();                   // para recoger con SINPE: no pasa por WhatsApp
-    if (!enviando) send.textContent = directo ? "Enviar pedido" : "Enviar pedido por WhatsApp";
-    $("#nota-directo").hidden = !directo; $("#nota-wa").hidden = directo;
-    if (n > 0 && !PAUSA) { send.href = directo ? "#" : waLink(message()); send.removeAttribute("aria-disabled"); send.tabIndex = 0; }
+    if (!enviando) send.textContent = cerrado && !PAUSA ? "Abrimos a las 11 a.m." : directo ? "Enviar pedido" : "Enviar pedido por WhatsApp";
+    $("#nota-directo").hidden = !directo || cerrado; $("#nota-wa").hidden = directo || cerrado;
+    if (n > 0 && !cerrado) { send.href = directo ? "#" : waLink(message()); send.removeAttribute("aria-disabled"); send.tabIndex = 0; }
     else { send.href = "#"; send.setAttribute("aria-disabled", "true"); send.tabIndex = -1; }
   }
 
@@ -377,8 +383,9 @@
 
   /* ---------- Enviar: guardar en la base y abrir WhatsApp ---------- */
   let motivoRechazo = "";                                // lo que respondió la base si no aceptó el pedido
+  let rechazoCerrado = false;                            // no lo aceptó por horario o por pausa: no se sigue por WhatsApp
   async function guardarPedido(comprobante = null) {
-    motivoRechazo = "";
+    motivoRechazo = ""; rechazoCerrado = false;
     if (!SB || !SB.url || !SB.key) return null;
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 6000);
@@ -404,7 +411,10 @@
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        if (err.code === "P0001") motivoRechazo = err.message;   // mensajes escritos por nosotros en la función
+        if (err.code === "P0001") {                      // mensajes escritos por nosotros en la base
+          motivoRechazo = err.message;
+          rechazoCerrado = err.hint === "cerrado" || /pausados/.test(err.message);
+        }
         return null;
       }
       const data = await res.json();
@@ -415,6 +425,7 @@
   $("#send").addEventListener("click", async (e) => {
     e.preventDefault();
     if (PAUSA) { toast("Los pedidos por la página están pausados"); return; }
+    if (!enHorario()) { updateStatus(); render(); $("#pausa").scrollIntoView({ block: "center" }); toast("Ahora estamos cerrados"); return; }
     if ($("#f-web").value) { cart = {}; save(); render(); drawer.close(); return; }   // trampa para bots
     if (!count() || enviando) return;
     const telOk = /^(\+?506)?\d{8}$/.test($("#f-tel").value.replace(/[\s-]/g, ""));
@@ -467,6 +478,14 @@
       return;
     }
     numero = await guardarPedido();
+    if (rechazoCerrado) {
+      if (w) w.close();
+      send.textContent = txt; send.removeAttribute("aria-busy"); enviando = false;
+      const err = $("#send-error");
+      err.textContent = `${motivoRechazo} Tu pedido queda guardado en este dispositivo.`;
+      err.hidden = false; err.scrollIntoView({ block: "center" });
+      return;
+    }
     const url = waLink(message(numero));
     if (w && !w.closed) { try { w.opener = null; w.location.href = url; } catch { location.href = url; } }
     else location.href = url;
@@ -501,7 +520,6 @@
     $("#p-tarjeta-nota").hidden = !expres;
     if (expres && $("#p-tarjeta").checked) $("#p-tarjeta").checked = false;
     $("#paga-con-field").hidden = !(expres && metodoPago() === "efectivo");
-    $("#comp-field").hidden = !pideComprobante();
     $("#sinpe-expres").hidden = !(expres && metodoPago() === "sinpe");
     if (metodoPago()) $("#pago").classList.remove("falta");
     render();
@@ -616,4 +634,8 @@
   pintarMenu();
   render();
   menuDesdeBase();
+  // El estado se revisa cada minuto y al volver a la pestaña: en el celular los relojes se detienen en segundo plano.
+  const alDia = () => { updateStatus(); if (!enviando) render(); };
+  setInterval(alDia, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) alDia(); });
 })();
