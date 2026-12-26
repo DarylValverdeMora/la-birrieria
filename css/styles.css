@@ -100,7 +100,7 @@ p { margin: 0; }
 .status.is-open .dot { background: #1E9E4A; box-shadow: 0 0 0 4px color-mix(in srgb, #1E9E4A 25%, transparent); }
 .hero-title {
   margin-top: 18px;
-  font: 400 clamp(2.9rem, 11vw, 5.6rem)/.95 var(--f-display);
+  font: 400 clamp(2.2rem, 11.8vw, 5.6rem)/.95 var(--f-display);
   letter-spacing: -.01em;
 }
 .hero-title em { font-style: normal; color: var(--fuego); }
@@ -406,6 +406,7 @@ p { margin: 0; }
   .nav { display: flex; }
   .hero { padding-block: 56px 72px; }
   .hero-in { grid-template-columns: 1.05fr 1fr; gap: 56px; }
+  .hero-title { font-size: clamp(3.3rem, 6vw, 4.8rem); }
   .hero-art { width: 100%; max-width: 500px; justify-self: end; }
   .favs { grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: auto auto; }
   .fav:first-child { grid-row: span 2; }
