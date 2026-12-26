@@ -388,7 +388,6 @@ p { margin: 0; }
 
 /* ---------- Tablet / escritorio ---------- */
 @media (min-width: 640px) {
-  .favs { grid-template-columns: 1fr 1fr; }
   .steps { grid-template-columns: repeat(3, 1fr); }
   .steps li { grid-template-columns: 1fr; row-gap: 10px; }
   .step-n { grid-row: auto; }
@@ -406,13 +405,6 @@ p { margin: 0; }
   .hero-foto img { object-position: 50% 42%; }
   .sticker { left: auto; right: 32px; top: 28px; bottom: auto; }
   .tag { right: 40px; bottom: 48px; }
-  .favs { grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: auto auto; }
-  .fav:first-child { grid-row: span 2; }
-  .fav:first-child .fav-img { position: relative; aspect-ratio: auto; height: 100%; min-height: 360px; }
-  .fav:first-child .fav-img img { position: absolute; inset: 0; } /* el alto lo ponen las tarjetas de al lado */
-  .fav:first-child { grid-template-rows: 1fr auto; }
-  .fav:nth-child(4) { grid-column: 2 / 4; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
-  .fav:nth-child(4) .fav-img { aspect-ratio: 1; border-bottom: 0; border-right: 2.5px solid var(--tinta); }
   .board .items { grid-template-columns: 1fr 1fr; column-gap: 48px; }
   .board .it:has(.vars) { grid-column: 1 / -1; }
   .visit { grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: stretch; }
@@ -608,4 +600,33 @@ p { margin: 0; }
 }
 @media (min-width: 1100px) {
   .board .items:has(.con-foto) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Favoritos: un protagonista y tres al lado ----------
+   Mismo fundido del hero y del menú. */
+.fav { grid-template-columns: minmax(0, 1fr); }
+.fav .fav-top { flex-wrap: wrap; gap: 2px 12px; }
+.fav .fav-img { border: 0; background: none; }
+.fav:first-child .fav-img { aspect-ratio: 1; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+.fav:first-child .fav-body { padding-top: 0; }
+.fav:first-child h3 { font: 400 clamp(2rem, 4.4vw, 3.4rem)/1 var(--f-display); }
+.fav:first-child .fav-price { font-size: 1.5rem; }
+@media (max-width: 767.98px) {
+  .fav:not(:first-child) { grid-template: auto / 42% minmax(0, 1fr); }
+  .fav:not(:first-child) .fav-img { position: relative; aspect-ratio: auto; min-height: 190px; -webkit-mask-image: linear-gradient(to right, #000 58%, transparent); mask-image: linear-gradient(to right, #000 58%, transparent); }
+  .fav:not(:first-child) .fav-img img { position: absolute; inset: 0; }
+  .fav:not(:first-child) .fav-body { padding: 16px 14px 16px 6px; align-content: center; }
+}
+@media (min-width: 768px) {
+  .favs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .fav:first-child { grid-column: 1 / -1; grid-template: minmax(clamp(380px, 38vw, 480px), auto) / 56% minmax(0, 1fr); }
+  .fav:first-child .fav-img { position: relative; aspect-ratio: auto; -webkit-mask-image: linear-gradient(to right, #000 52%, transparent); mask-image: linear-gradient(to right, #000 52%, transparent); }
+  .fav:first-child .fav-img img { position: absolute; inset: 0; object-position: 50% 55%; }
+  .fav:first-child .fav-body { align-content: center; gap: 14px; padding: 32px 36px 32px 8px; }
+  .fav:first-child .fav-top { display: grid; justify-content: start; gap: 10px; }
+  .fav:first-child .fav-price { font-size: 1.9rem; }
+  .fav:first-child p { font-size: 1.08rem; }
+  .fav:first-child .btn { min-height: 50px; font-size: 1.1rem; }
+  .fav:not(:first-child) .fav-img { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
+  .fav:not(:first-child) .fav-body { padding-top: 4px; grid-template-rows: auto 1fr auto; align-content: stretch; }
 }
