@@ -5,6 +5,7 @@
     return;
   }
   const { url, key } = window.LB.supabase;
+  const LOCAL = window.LB.negocio.coords;
   const sb = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
@@ -155,7 +156,7 @@
     const quien = p.origen === "web"
       ? `${esc(p.cliente || "Sin nombre")}<small>${p.entrega === "expres" ? "🛵 Exprés" + (p.direccion ? " · " + esc(p.direccion) : "") : "Recoge en el local"}</small>${
           p.entrega === "expres" ? (p.lat != null
-            ? `<a class="mapa-l" href="https://www.google.com/maps/dir/?api=1&destination=${(+p.lat).toFixed(6)},${(+p.lng).toFixed(6)}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>`
+            ? `<a class="mapa-l" href="https://www.google.com/maps/dir/?api=1&origin=${LOCAL.lat},${LOCAL.lng}&destination=${(+p.lat).toFixed(6)},${(+p.lng).toFixed(6)}" target="_blank" rel="noopener">🗺️ Cómo llegar</a>`
             : `<small class="sin-ubic">📍 Sin ubicación: pedila por WhatsApp</small>`) : ""}`
       : esc(p.cliente || "Sin nombre");
     const items = (p.pedido_items || []).map((i) =>
