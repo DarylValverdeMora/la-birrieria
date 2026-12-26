@@ -56,7 +56,7 @@
     <div class="bar-live" id="live" title="Conexión en tiempo real"><span class="dot"></span><span id="live-txt">Conectando…</span></div>
     <div class="bar-actions">
       <button class="btn btn-fire" type="button" id="nuevo">+ Nuevo pedido</button>
-      <button class="btn btn-sound" type="button" id="sound" aria-pressed="false">🔔 Sonido</button>
+      <button class="btn btn-sound" type="button" id="sound" aria-pressed="false">🔇 Activar sonido</button>
       <button class="btn btn-ghost" type="button" id="imp-cfg" aria-haspopup="dialog">🖨️ Impresión</button>
       <button class="btn btn-ghost" type="button" id="instalar" hidden>⬇ Instalar app</button>
       <button class="btn btn-ghost" type="button" data-logout>Salir</button>
@@ -145,6 +145,9 @@
     <div id="u-list"></div>
   </section>
 </div>
+
+<!-- Pedido web sin atender -->
+<div class="alerta" id="alerta" role="alert" hidden></div>
 
 <!-- Confirmar pedido exprés: costo de envío -->
 <dialog class="modal" id="envio">
