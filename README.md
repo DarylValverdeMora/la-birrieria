@@ -20,7 +20,7 @@ Subilo a su repo de GitHub e importalo en Vercel (framework: Other, sin build co
 `supabase/schema.sql` crea el menú, los pedidos y el personal, con sus reglas de seguridad.
 Pegalo completo en Supabase → SQL Editor → Run. Se puede volver a correr: actualiza menú y funciones sin borrar pedidos.
 Si cambiás precios en `js/data.js`, regenerá el bloque del menú y corré el script otra vez.
-La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el servidor) y después abre WhatsApp con el número.
+La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el servidor) y después abre WhatsApp con el número. Para recoger con SINPE no abre WhatsApp: el pedido queda en el panel y el personal le confirma al cliente con el botón "Confirmarle por WhatsApp".
 
 ## Panel (/admin)
 - Cocina: tablero de pedidos en tiempo real, crear pedidos de comer aquí / para llevar, verificar comprobantes de SINPE (sección Comprobantes, con todos los de los últimos 90 días), cobrar.

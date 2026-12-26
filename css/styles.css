@@ -553,3 +553,9 @@ p { margin: 0; }
   #refrescos .it { grid-column: auto; }
   #refrescos .con-fotos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ---------- Pedido recibido ---------- */
+.rec-t { font: 400 1.8rem/1.1 var(--f-display); outline: none; }
+.rec-num { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; background: var(--crema); border: 2px solid var(--tinta); border-radius: 12px; font-weight: 600; }
+.rec-num strong { font: 400 2rem var(--f-punch); color: var(--brasa); font-variant-numeric: tabular-nums; }
+.rec-wa a { display: inline-block; padding-block: 12px; color: var(--brasa); }

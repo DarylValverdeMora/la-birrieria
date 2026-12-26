@@ -96,7 +96,7 @@
       <header class="sec-head">
         <p class="kicker">Tocá el + para agregar</p>
         <h2 id="menu-t" class="sec-title">El menú completo</h2>
-        <p class="sec-sub">Armá tu pedido aquí y lo mandás listo por WhatsApp. Precios en colones.</p>
+        <p class="sec-sub">Armá tu pedido aquí y mandalo listo al local. Precios en colones.</p>
       </header>
     </div>
     <div class="wrap cats-search">
@@ -125,8 +125,8 @@
         </li>
         <li>
           <span class="step-n">2</span>
-          <h3>Enviá por WhatsApp</h3>
-          <p>Tu pedido sale escrito y ordenado, con tu nombre y dirección si es exprés.</p>
+          <h3>Enviá tu pedido</h3>
+          <p>Sale por WhatsApp, ya escrito. Si recogés y pagás con SINPE, llega directo al local.</p>
         </li>
         <li>
           <span class="step-n">3</span>
@@ -289,9 +289,22 @@
     <p class="envio-error" id="send-error" role="alert" hidden></p>
     <a class="btn btn-fire btn-block" id="send" href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
     <p class="fine">Usamos tu nombre, teléfono, dirección, ubicación, nota y comprobante solo para preparar, confirmar y entregar este pedido.</p>
-    <p class="fine">Se abre WhatsApp con tu pedido escrito. El local te confirma el total y el tiempo de entrega. ¿No abre? Escribí al <strong data-tel>7151-2453</strong>.</p>
+    <p class="fine" id="nota-directo" hidden>Tu pedido llega directo al local, no hace falta mandar un mensaje. Revisamos el SINPE y te confirmamos por WhatsApp.</p>
+    <p class="fine" id="nota-wa">Se abre WhatsApp con tu pedido escrito. El local te confirma el total y el tiempo de entrega. ¿No abre? Escribí al <strong data-tel>7151-2453</strong>.</p>
     <button class="link" type="button" id="clear">Vaciar pedido</button>
   </form>
+</dialog>
+
+<!-- Pedido recibido: para recoger con SINPE, no pasa por WhatsApp -->
+<dialog class="drawer" id="recibido" aria-labelledby="rec-t">
+  <div class="drawer-in">
+    <h2 class="rec-t" id="rec-t" tabindex="-1">Recibimos tu pedido</h2>
+    <p class="rec-num"><span>Pedido</span><strong id="rec-num"></strong></p>
+    <p id="rec-txt"></p>
+    <p class="fine">Recogés en: <span data-dir></span></p>
+    <button class="btn btn-fire btn-block" type="button" id="rec-ok">Volver al menú</button>
+    <p class="fine rec-wa">¿Tenés una duda? <a id="rec-wa" href="#" target="_blank" rel="noopener">Escribinos por WhatsApp</a></p>
+  </div>
 </dialog>
 
 <!-- Elegir el punto de entrega en el mapa -->
