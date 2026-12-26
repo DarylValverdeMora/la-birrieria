@@ -62,9 +62,10 @@ window.LB = {
       id: "birriatacos-cat", titulo: "Birriatacos",
       nota: "Tortilla de maíz, birria de res o pollo a la plancha, queso mozzarella y acompañamientos. Adiciona papas por ₡990.",
       items: [
-        { id: "birriatacos", fotos: {"3 ×": "assets/menu/birriatacos-3.webp", "4 ×": "assets/menu/birriatacos-4.webp", "6 ×": "assets/menu/birriatacos-6.webp", "12 ×": "assets/menu/birriatacos-12.webp", "8 ×": "assets/menu/birriatacos-8.webp"}, nombre: "Birriatacos", desc: "Birria de res y queso mozzarella en tortilla de maíz, con consomé de birria, cebolla y cilantro en tacita y salsas de la casa.", variantes: [
+        { id: "birriatacos", foto: "assets/menu/birriatacos-3.webp", nombre: "Birriatacos", desc: "Birria de res y queso mozzarella en tortilla de maíz, con consomé de birria, cebolla y cilantro en tacita y salsas de la casa.", variantes: [
           ["3 ×", 2900], ["4 ×", 3700], ["6 ×", 5500], ["8 ×", 7000], ["10 ×", 8500], ["12 ×", 9900] ] },
-        { id: "tacos-pollo", foto: "assets/menu/tacos-pollo.webp", nombre: "Tacos de pollo x4", desc: "4 tacos de pollo en tortilla de maíz, con queso mozzarella y acompañamientos.", precio: 3990 },
+        { id: "tacos-pollo", foto: "assets/menu/tacos-pollo.webp", nombre: "Tacos de pollo", desc: "Tacos de pollo en tortilla de maíz, con queso mozzarella y acompañamientos.", variantes: [
+          ["3 ×", 2900], ["4 ×", 3700], ["6 ×", 5500], ["8 ×", 7000], ["10 ×", 8500], ["12 ×", 9900] ] },
         { id: "papas-tacos", nombre: "Adicionar papas", precio: 990 },
       ],
     },
@@ -173,7 +174,7 @@ window.LB = {
     {
       id: "salsas", titulo: "Salsas de la casa",
       items: [
-        { id: "consome", nombre: "Consomé de birria", precio: 400 },
+        { id: "consome", foto: "assets/menu/consome.webp", nombre: "Consomé de birria", precio: 400 },
         { id: "mayo-jalapeno", foto: "assets/menu/mayo-jalapeno.webp", nombre: "Mayo jalapeño", precio: 400 },
         { id: "mostaza-miel", foto: "assets/menu/mostaza-miel.webp", nombre: "Mostaza miel", precio: 400 },
         { id: "mayo-chipotle", foto: "assets/menu/mayo-chipotle.webp", nombre: "Mayo chipotle", precio: 400 },
@@ -188,7 +189,7 @@ window.LB = {
         { id: "guacamole", foto: "assets/menu/guacamole.webp", nombre: "Guacamole", precio: 500 },
         { id: "pico-gallo", foto: "assets/menu/pico-gallo.webp", nombre: "Pico de gallo", precio: 500 },
         { id: "ensalada-repollo", foto: "assets/menu/ensalada-repollo.webp", nombre: "Ensalada de repollo", precio: 500 },
-        { id: "salsa-queso", nombre: "Salsa de queso", precio: 500 },
+        { id: "salsa-queso", foto: "assets/menu/salsa-queso.webp", nombre: "Salsa de queso", precio: 500 },
         { id: "frijoles", foto: "assets/menu/frijoles.webp", nombre: "Frijoles molidos", precio: 500 },
       ],
     },
