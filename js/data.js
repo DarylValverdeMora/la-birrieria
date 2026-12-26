@@ -35,24 +35,24 @@ window.LB = {
   // Fotos tomadas del Instagram del negocio (el dueño dio permiso de uso).
   favoritos: [
     {
-      id: "birriatacos", img: "assets/birriatacos.webp", nombre: "Birriatacos",
+      id: "birriatacos", img: "assets/fav-birriatacos.webp", nombre: "Birriatacos",
       texto: "Tortilla de maíz, birria de res o pollo a la plancha, queso mozzarella y acompañamientos.",
-      desde: 2900, variante: "3 ×", boton: "3 tacos", w: 543, h: 470,
+      desde: 2900, variante: "3 ×", boton: "3 tacos", w: 900, h: 1320,
     },
     {
-      id: "birriaramen", img: "assets/birriaramen.webp", nombre: "Birriaramen",
+      id: "birriaramen", img: "assets/fav-birriaramen.webp", nombre: "Birriaramen",
       texto: "La fusión perfecta: ramen en consomé de birria con queso, cebolla y culantro.",
-      desde: 3500, w: 335, h: 300,
+      desde: 3500, w: 900, h: 675,
     },
     {
-      id: "burripizza", img: "assets/burripizza.webp", nombre: "Burripizza",
+      id: "burripizza", img: "assets/fav-burripizza.webp", nombre: "Burripizza",
       texto: "Burrito de gran tamaño gratinado con pepperoni. Incluye papas y salsa.",
-      desde: 5500, w: 500, h: 398,
+      desde: 5500, w: 913, h: 685,
     },
     {
-      id: "mini-burgers", img: "assets/miniburgers.webp", nombre: "4 Mini Burgers",
+      id: "mini-burgers", img: "assets/fav-mini-burgers.webp", nombre: "4 Mini Burgers",
       texto: "Dos de pollo tipo Crispy Burger y dos de carne tipo Beast Burger, con salsas de la casa.",
-      desde: 5990, w: 345, h: 443,
+      desde: 5990, w: 720, h: 720,
     },
   ],
 

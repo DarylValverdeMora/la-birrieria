@@ -410,10 +410,11 @@ p { margin: 0; }
   .hero-art { width: 100%; max-width: 500px; justify-self: end; }
   .favs { grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: auto auto; }
   .fav:first-child { grid-row: span 2; }
-  .fav:first-child .fav-img { aspect-ratio: auto; height: 100%; min-height: 360px; }
+  .fav:first-child .fav-img { position: relative; aspect-ratio: auto; height: 100%; min-height: 360px; }
+  .fav:first-child .fav-img img { position: absolute; inset: 0; } /* el alto lo ponen las tarjetas de al lado */
   .fav:first-child { grid-template-rows: 1fr auto; }
   .fav:nth-child(4) { grid-column: 2 / 4; grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
-  .fav:nth-child(4) .fav-img { aspect-ratio: auto; border-bottom: 0; border-right: 2.5px solid var(--tinta); }
+  .fav:nth-child(4) .fav-img { aspect-ratio: 1; border-bottom: 0; border-right: 2.5px solid var(--tinta); }
   .board .items { grid-template-columns: 1fr 1fr; column-gap: 48px; }
   .board .it:has(.vars) { grid-column: 1 / -1; }
   .visit { grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: stretch; }
