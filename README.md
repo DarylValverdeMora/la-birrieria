@@ -36,3 +36,7 @@ La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el se
 - `tests/pruebas_seguridad.py`: pruebas por rol (anónimo, cuenta sin permiso, cocina, admin) contra un Postgres local con el esquema.
 - Cabeceras (CSP, HSTS, etc.) en `vercel.json`. La librería de Supabase se carga con verificación de integridad (SRI).
 - En Supabase: Authentication → desactivar "Allow new users to sign up" (las cuentas se crean desde el panel).
+
+## Respaldos
+La base se copia todos los días, cifrada, en el repositorio privado `la-birrieria-respaldos`. Ahí están los pasos para activarlo y para restaurar.
+Si cambiás las reglas de los comprobantes en `supabase/comprobante.sql`, o los datos personales que guarda un pedido, actualizá también los scripts de ese repositorio.
