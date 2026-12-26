@@ -301,6 +301,10 @@ table.hist { width: 100%; border-collapse: collapse; min-width: 820px; }
 .check-row { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; line-height: 1.4; cursor: pointer; }
 .check-row input { width: 22px; height: 22px; flex: none; accent-color: var(--fuego); margin: 0; }
 
+/* ---------- Confirmarle al cliente ---------- */
+.btn-wa { background: #137A37; color: #fff; text-decoration: none; min-height: 48px; }
+.btn-wa.ya { background: transparent; color: #135C2C; border-color: #137A37; }
+
 /* ---------- Comprobante de SINPE ---------- */
 .comp-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 10px; border-radius: 10px; font-weight: 700; font-size: .92rem; }
 .comp-pendiente { background: #FFF1C2; color: #7A4B00; }

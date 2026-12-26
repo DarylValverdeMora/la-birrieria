@@ -223,6 +223,7 @@
 
   // El comprobante se pide solo al recoger: en exprés el total se confirma antes por WhatsApp.
   const pideComprobante = () => metodoPago() === "sinpe" && !$("#e-expres").checked;
+  let enviando = false;
   const PAGO_TXT = { efectivo: "Efectivo", sinpe: "SINPE Móvil", tarjeta: "Tarjeta" };
   const metodoPago = () => ($('input[name="pago"]:checked') || {}).value || "";
   // Solo se pregunta en exprés: es para que el repartidor lleve el vuelto.
@@ -246,7 +247,7 @@
     const pago = metodoPago();
     if (pago) {
       const pagaCon = pago === "efectivo" ? montoEfectivo() : null;
-      const conComp = pago !== "sinpe" ? "" : expres ? " (pago cuando me confirmen el total)" : numero ? " (ya adjunté el comprobante en la página)" : "";
+      const conComp = pago === "sinpe" && expres ? " (pago cuando me confirmen el total)" : "";
       out.push(`Pago: ${PAGO_TXT[pago]}${pagaCon ? ` (pago con ${crc(pagaCon)})` : ""}${conComp}`);
     }
     if (nota) out.push(`Nota: ${nota}`);
@@ -273,7 +274,10 @@
     $("#total").textContent = crc(total());
     pintarDatosSinpe();
     const send = $("#send");
-    if (n > 0 && !PAUSA) { send.href = waLink(message()); send.removeAttribute("aria-disabled"); send.tabIndex = 0; }
+    const directo = pideComprobante();                   // para recoger con SINPE: no pasa por WhatsApp
+    if (!enviando) send.textContent = directo ? "Enviar pedido" : "Enviar pedido por WhatsApp";
+    $("#nota-directo").hidden = !directo; $("#nota-wa").hidden = directo;
+    if (n > 0 && !PAUSA) { send.href = directo ? "#" : waLink(message()); send.removeAttribute("aria-disabled"); send.tabIndex = 0; }
     else { send.href = "#"; send.setAttribute("aria-disabled", "true"); send.tabIndex = -1; }
   }
 
@@ -408,7 +412,6 @@
     } catch { return null; } finally { clearTimeout(t); }
   }
 
-  let enviando = false;
   $("#send").addEventListener("click", async (e) => {
     e.preventDefault();
     if (PAUSA) { toast("Los pedidos por la página están pausados"); return; }
@@ -445,15 +448,13 @@
     const send = $("#send"); const txt = send.textContent;
     send.textContent = "Registrando pedido…"; send.setAttribute("aria-busy", "true");
     // La ventana se abre dentro del clic para que el navegador no la bloquee.
-    let w = null; try { w = window.open("", "_blank"); } catch {}
+    let w = null; if (!sinpe) try { w = window.open("", "_blank"); } catch {}
     let numero = null;
     if (sinpe) {
-      if (w) try { w.document.title = "Enviando tu pedido"; w.document.body.textContent = "Enviando tu comprobante… Ya casi se abre WhatsApp."; } catch {}
       let subido = false;
       try { const nombre = await subirComprobante(); subido = true; numero = await guardarPedido(nombre); } catch {}
       // Con SINPE no se sigue sin registrar el pedido: el local no vería el comprobante.
       if (!numero) {
-        try { if (w && !w.closed) w.close(); } catch {}
         send.textContent = txt; send.removeAttribute("aria-busy"); enviando = false;
         if (COMP && /comprobante/i.test(motivoRechazo)) COMP.subido = null;
         const err = $("#send-error");
@@ -461,7 +462,11 @@
         err.hidden = false; err.scrollIntoView({ block: "center" });
         return;
       }
-    } else numero = await guardarPedido();
+      send.textContent = txt; send.removeAttribute("aria-busy"); enviando = false;
+      mostrarRecibido(numero);
+      return;
+    }
+    numero = await guardarPedido();
     const url = waLink(message(numero));
     if (w && !w.closed) { try { w.opener = null; w.location.href = url; } catch { location.href = url; } }
     else location.href = url;
@@ -471,6 +476,19 @@
       toast(`Pedido #${numero} registrado`);
     }
   });
+
+  // El pedido ya está en el panel: el local revisa el SINPE y le escribe al cliente.
+  const recibido = $("#recibido");
+  function mostrarRecibido(numero) {
+    const tel = $("#f-tel").value.replace(/\D/g, "").slice(-8).replace(/(\d{4})(\d{4})/, "$1 $2");
+    $("#rec-num").textContent = `#${numero}`;
+    $("#rec-txt").textContent = `Vamos a revisar tu SINPE de ${crc(total())} y te confirmamos por WhatsApp al ${tel}.`;
+    $("#rec-wa").href = waLink(`Hola ${N.nombre}, tengo una consulta sobre mi pedido #${numero}.`);
+    cart = {}; save(); limpiarComp(); render(); drawer.close();
+    if (typeof recibido.showModal === "function") recibido.showModal(); else recibido.setAttribute("open", "");
+    $("#rec-t").focus();
+  }
+  $("#rec-ok").addEventListener("click", () => recibido.close());
 
   const form = $("#order-form");
   form.addEventListener("input", () => {

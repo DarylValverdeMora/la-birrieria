@@ -25,7 +25,7 @@
   // "nuevo" (pedidos viejos o creados en el local) se trata igual que "en preparación".
   const SIGUIENTE = { por_confirmar: "preparando", nuevo: "listo", preparando: "listo" };
   const ANTERIOR = { listo: "preparando" };
-  const BOTON = { por_confirmar: "Confirmar", nuevo: "Listo", preparando: "Listo", listo: "Entregar" };
+  const BOTON = { por_confirmar: "Pasar a cocina", nuevo: "Listo", preparando: "Listo", listo: "Entregar" };
   const columna = (estado) => (estado === "nuevo" ? "preparando" : estado);
 
   const S = { pedidos: [], vista: "preparando", perfil: null, conocidos: new Set(), primeraCarga: true, sonido: false };
@@ -136,12 +136,31 @@
   function waCliente(p) {
     const txt = p.comprobante_estado === "rechazado"
       ? `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria. No pudimos verificar el SINPE de tu pedido #${p.numero} por ${crc(p.comprobante_monto)}. ¿Nos mandás el comprobante por acá?`
-      : p.estado === "por_confirmar"
+      : p.estado === "por_confirmar" && !p.comprobante   // con comprobante el cliente ya confirmó en la página
       ? `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria. ¿Confirmás tu pedido #${p.numero} por ${crc(p.total)}?`
       : p.estado === "listo"
         ? `Hola${p.cliente ? " " + p.cliente : ""}, tu pedido #${p.numero} de La Birrieria ya está listo.`
         : `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria sobre tu pedido #${p.numero}.`;
     return `https://wa.me/506${p.telefono}?text=${encodeURIComponent(txt)}`;
+  }
+  /* Confirmarle el pedido al cliente: abre su WhatsApp con el mensaje escrito.
+     En exprés aparece cuando ya se puso el costo de envío, para mandar el total correcto. */
+  const AVISADOS = new Set();
+  try { JSON.parse(localStorage.getItem("lb-avisados") || "[]").forEach((id) => AVISADOS.add(id)); } catch {}
+  const guardarAvisados = () => { try { localStorage.setItem("lb-avisados", JSON.stringify([...AVISADOS].slice(-300))); } catch {} };
+  function waConfirmacion(p) {
+    const sinpe = window.LB.negocio.sinpe || {};
+    const hola = `Hola${p.cliente ? " " + p.cliente : ""}, te escribimos de La Birrieria. Recibimos tu pedido #${p.numero}`;
+    const txt = p.entrega === "expres"
+      ? `${hola}. El total con envío es ${crc(p.total)}.${p.metodo_pago === "sinpe" && sinpe.numero ? ` Podés hacer el SINPE al ${sinpe.numero}, a nombre de ${sinpe.titular}, y mandarnos el comprobante por acá.` : ""}`
+      : `${hola} por ${crc(p.total)}${p.comprobante_estado === "verificado" ? " y tu SINPE ya está verificado" : ""}. Te avisamos por acá cuando esté listo para recoger.`;
+    return `https://wa.me/506${p.telefono}?text=${encodeURIComponent(txt)}`;
+  }
+  function botonConfirmarle(p) {
+    if (p.origen !== "web" || !p.telefono || p.estado === "listo") return "";
+    if (p.entrega === "expres" && p.estado === "por_confirmar") return "";
+    const ya = AVISADOS.has(p.id);
+    return `<a class="btn btn-wa${ya ? " ya" : ""}" data-confirmarle="${p.id}" href="${waConfirmacion(p)}" target="_blank" rel="noopener" aria-label="Confirmarle el pedido ${p.numero} al cliente por WhatsApp">${ya ? "Abrir otra vez la confirmación" : "Confirmarle por WhatsApp"}</a>`;
   }
   const COMP_TXT = { pendiente: "Comprobante sin revisar", verificado: "SINPE verificado", rechazado: "SINPE rechazado" };
   const faltaVerificar = (p) => !!p.comprobante && p.comprobante_estado !== "verificado";
@@ -175,6 +194,7 @@
       ${bloqueComprobante(p)}
       ${p.nota ? `<p class="note">📝 ${esc(p.nota)}</p>` : ""}
       <div class="card-total"><span>Total</span><strong>${crc(p.total)}</strong></div>
+      ${botonConfirmarle(p)}
       <div class="card-actions">
         ${ANTERIOR[p.estado] ? `<button class="btn btn-soft" data-back="${p.id}" aria-label="Devolver el pedido ${p.numero} al paso anterior">↩</button>` : ""}
         ${p.estado === "por_confirmar" ? `<button class="btn btn-soft" data-noconf="${p.id}">No confirmado</button>` : ""}
@@ -206,6 +226,14 @@
   });
 
   $("#board").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-confirmarle]");
+    if (c) {
+      const p = S.pedidos.find((x) => x.id === c.dataset.confirmarle);
+      // No se le confirma a nadie un SINPE que no se ha verificado.
+      if (p && faltaVerificar(p)) { e.preventDefault(); toast("Verificá el SINPE antes de confirmarle"); abrirComprobante(p); return; }
+      if (p) { AVISADOS.add(p.id); guardarAvisados(); setTimeout(render, 0); }
+      return;
+    }
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.add) { const pa = S.pedidos.find((x) => x.id === b.dataset.add); if (pa) abrirSheet(pa); return; }
@@ -340,7 +368,7 @@
     const vivo = S.pedidos.find((x) => x.id === p.id); if (vivo) Object.assign(vivo, cambios);
     $("#comp").close(); render();
     if (vista === "comprobantes") verComprobantes();
-    toast(ok ? `SINPE del pedido #${p.numero} verificado` : `SINPE del pedido #${p.numero} rechazado. Escribile al cliente.`);
+    toast(ok ? `SINPE del pedido #${p.numero} verificado. Ya podés confirmarle al cliente.` : `SINPE del pedido #${p.numero} rechazado. Escribile al cliente.`);
   }
   $("#comp-si").addEventListener("click", () => revisarComprobante(true));
   $("#comp-no").addEventListener("click", () => revisarComprobante(false));
