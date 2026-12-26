@@ -107,6 +107,9 @@ grant select on public.menu to anon, authenticated;
 grant select on public.perfiles to authenticated;
 grant select, update on public.pedidos to authenticated;
 grant select on public.pedido_items to authenticated;
+-- La Edge Function de usuarios (smooth-worker) maneja las cuentas del personal con service_role.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.perfiles to service_role;
 
 -- Desde la página nadie escribe directo en las tablas: solo por la función de abajo.
 revoke insert, update, delete on public.menu, public.pedidos, public.pedido_items, public.perfiles from anon;
