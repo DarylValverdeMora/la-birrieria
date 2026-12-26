@@ -28,7 +28,7 @@
   const BOTON = { por_confirmar: "Pasar a cocina", nuevo: "Listo", preparando: "Listo", listo: "Entregar" };
   const columna = (estado) => (estado === "nuevo" ? "preparando" : estado);
 
-  const S = { pedidos: [], vista: "preparando", perfil: null, conocidos: new Set(), primeraCarga: true, sonido: false };
+  const S = { pedidos: [], vista: "preparando", perfil: null, conocidos: new Map(), primeraCarga: true, sonido: true };
 
   /* ---------- Sesión ---------- */
   function show(id) { ["#login", "#noaccess", "#app"].forEach((s) => ($(s).hidden = s !== id)); }
@@ -50,6 +50,7 @@
     $("#who").textContent = `${perfil.nombre || session.user.email} · ${perfil.rol === "admin" ? "Administrador" : "Cocina"}`;
     show("#app");
     iniciarVistas();
+    activarAudio(); pintarSonido();
     cargarMenu();
     await cargar();
     escuchar();
@@ -87,7 +88,7 @@
       sonar(); notificar(nuevos[nuevos.length - 1]);
     }
     S.flash = new Set(S.primeraCarga ? [] : nuevos.map((p) => p.id));
-    data.forEach((p) => S.conocidos.add(p.id));
+    data.forEach((p) => { if (!S.conocidos.has(p.id)) S.conocidos.set(p.id, Date.now()); });   // cuándo lo vio este dispositivo
     S.primeraCarga = false;
     S.pedidos = data;
     render();
@@ -111,6 +112,7 @@
       });
     setInterval(cargar, 60000);                // respaldo por si se cae el tiempo real
     setInterval(render, 30000);
+    setInterval(insistir, 10000);
   }
 
   async function cambiarEstado(id, estado, extra = {}) {
@@ -180,7 +182,7 @@
       : esc(p.cliente || "Sin nombre");
     const items = (p.pedido_items || []).map((i) =>
       `<li><b>${i.cantidad}×</b><span>${esc(i.nombre)}${i.variante ? ` <small>(${esc(i.variante.replace(" ×", " u."))})</small>` : ""}${i.nota ? `<br><small>${esc(i.nota)}</small>` : ""}</span></li>`).join("");
-    return `<article class="card${S.flash?.has(p.id) ? " nuevo-flash" : ""}" data-id="${p.id}" style="--o:${o.c}">
+    return `<article class="card${S.flash?.has(p.id) ? " nuevo-flash" : ""}${necesitaAtencion(p) ? " sin-atender" : ""}" data-id="${p.id}" style="--o:${o.c}">
       <div class="card-top"><span class="card-num">#${p.numero}</span><span class="chip">${o.t}</span><span class="age" data-t="${p.creado}"></span></div>
       <p class="card-who">${quien}</p>
       <ul class="items">${items || "<li><span>Sin productos</span></li>"}</ul>
@@ -218,6 +220,7 @@
     $$(".age").forEach(pintarEdad);
     const activos = grupos.por_confirmar.length;
     document.title = activos ? `(${activos}) Panel · La Birrieria` : "Panel · La Birrieria";
+    pintarAlerta();
   }
 
   $("#tabs").addEventListener("click", (e) => {
@@ -406,31 +409,116 @@
   });
 
   /* ---------- Sonido y avisos ---------- */
+  // El sonido arranca activo en cada carga, pero el navegador no deja sonar nada hasta el primer toque.
   let audio;
-  $("#sound").addEventListener("click", () => {
-    S.sonido = !S.sonido;
-    if (S.sonido) {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      audio.resume(); sonar();
-      if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  const suena = () => S.sonido && audio?.state === "running";
+  function activarAudio() {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      audio.onstatechange = pintarSonido;                // iPhone lo corta al recibir una llamada o cambiar de app
     }
-    $("#sound").setAttribute("aria-pressed", S.sonido);
-    $("#sound").textContent = S.sonido ? "🔔 Sonido activo" : "🔔 Sonido";
+    if (audio.state !== "running") audio.resume().catch(() => {});
+  }
+  function pintarSonido() {
+    const b = $("#sound"), falta = S.sonido && !suena();
+    b.setAttribute("aria-pressed", suena());
+    b.classList.toggle("falta", falta);
+    b.textContent = falta ? "🔇 Activar sonido" : S.sonido ? "🔔 Sonido activo" : "🔇 Sonido apagado";
+    pintarAlerta();
+  }
+  function pedirAvisos() {
+    if (!$("#app").hidden && "Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  }
+  $("#sound").addEventListener("click", async () => {
+    if (S.sonido && suena()) { S.sonido = false; pintarSonido(); return; }
+    S.sonido = true; activarAudio(); pedirAvisos();
+    await audio.resume().catch(() => {});
+    pintarSonido(); sonar();
   });
-  function sonar() {
-    if (!S.sonido || !audio) return;
-    [0, 0.22, 0.44].forEach((t, i) => {
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.type = "triangle"; o.frequency.value = i === 2 ? 1175 : 880;
-      g.gain.setValueAtTime(0.0001, audio.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.5, audio.currentTime + t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + t + 0.18);
-      o.connect(g).connect(audio.destination); o.start(audio.currentTime + t); o.stop(audio.currentTime + t + 0.2);
+  // Cualquier toque en el panel activa el sonido (el botón se maneja aparte, para que también pueda apagarlo).
+  ["click", "keydown"].forEach((ev) => document.addEventListener(ev, (e) => {
+    if (e.target.closest?.("#sound") || !S.sonido || suena()) return;
+    activarAudio(); pedirAvisos();
+  }, true));
+
+  // notas: [[segundo, frecuencia], …]
+  function tocar(notas, tipo, volumen, dura) {
+    if (!suena()) return;
+    notas.forEach(([t, f]) => {
+      const o = audio.createOscillator(), g = audio.createGain(), ini = audio.currentTime + t;
+      o.type = tipo; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, ini);
+      g.gain.exponentialRampToValueAtTime(volumen, ini + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ini + dura - 0.02);
+      o.connect(g).connect(audio.destination); o.start(ini); o.stop(ini + dura);
     });
   }
-  function notificar(p) {
+  const sonar = () => tocar([[0, 880], [0.22, 880], [0.44, 1175]], "triangle", 0.5, 0.2);
+  const sonarAlarma = () => tocar([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i * 0.25, i % 2 ? 740 : 1109]), "square", 0.8, 0.24);
+
+  /* ---------- Alerta: pedido web sin atender ----------
+     Insiste cada 10 segundos hasta que el pedido salga de "Por confirmar" o alguien toque "Ya lo vi".
+     Si el cliente ya pagó con SINPE, "Ya lo vi" solo lo calla 5 minutos: ese pedido no se puede perder. */
+  const ALERTA_MIN = 3, CALLAR_PAGADO_MIN = 5;
+  const VISTOS = new Map();                              // id del pedido -> hora en que tocaron "Ya lo vi"
+  try { Object.entries(JSON.parse(localStorage.getItem("lb-vistos") || "{}")).forEach(([id, t]) => VISTOS.set(id, t)); } catch {}
+  // Se cuenta también desde que llegó a este dispositivo, por si tiene la hora mal puesta.
+  const espera = (p) => Math.max(minutos(p.creado), Math.floor((Date.now() - (S.conocidos.get(p.id) || Date.now())) / 60000));
+  function necesitaAtencion(p) {
+    if (p.origen !== "web" || p.estado !== "por_confirmar" || espera(p) < ALERTA_MIN) return false;
+    if (p.comprobante_estado === "rechazado") return false;   // ya lo revisaron: se espera al cliente
+    const visto = VISTOS.get(p.id);
+    if (p.comprobante) return !visto || Date.now() - visto >= CALLAR_PAGADO_MIN * 60000;
+    return !visto && !AVISADOS.has(p.id);
+  }
+  const pendientes = () => S.pedidos.filter(necesitaAtencion);
+  let alertaPintada = "";
+  function pintarAlerta() {
+    const lista = pendientes(), caja = $("#alerta");
+    document.body.classList.toggle("con-alerta", lista.length > 0);
+    if (!lista.length) { caja.hidden = true; alertaPintada = ""; return; }
+    document.title = `¡Atender! ${lista.map((p) => "#" + p.numero).join(" ")} · La Birrieria`;
+    const html = `
+      <div class="alerta-txt">
+        <strong>${lista.length === 1 ? "Hay un pedido sin atender" : `Hay ${lista.length} pedidos sin atender`}</strong>
+        <ul>${lista.slice(0, 3).map((p) => `<li>#${p.numero} · ${esc(p.cliente || "Sin nombre")} · hace ${espera(p)} min${p.comprobante ? " · <b>mandó SINPE</b>" : ""}</li>`).join("")}${lista.length > 3 ? `<li>y ${lista.length - 3} más</li>` : ""}</ul>
+        ${S.sonido && !suena() ? "<p>El sonido está bloqueado. Tocá cualquier parte del panel para activarlo.</p>" : ""}
+      </div>
+      <div class="alerta-acc">
+        <button class="btn" type="button" data-alerta="visto">Ya lo vi</button>
+        <button class="btn btn-ver" type="button" data-alerta="ver">Ver pedido</button>
+      </div>`;
+    if (html !== alertaPintada) { alertaPintada = html; caja.innerHTML = html; }
+    caja.hidden = false;
+  }
+  function insistir() {
+    if ($("#app").hidden) return;
+    const lista = pendientes();
+    pintarAlerta();
+    if (!lista.length) return;
+    sonarAlarma();
+    if (S.sonido) navigator.vibrate?.([300, 150, 300]);
+    notificar(lista[0], `Pedido #${lista[0].numero} sin atender`);
+  }
+  $("#alerta").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-alerta]"); if (!b) return;
+    const lista = pendientes();
+    if (b.dataset.alerta === "visto") {
+      lista.forEach((p) => VISTOS.set(p.id, Date.now()));
+      try { localStorage.setItem("lb-vistos", JSON.stringify(Object.fromEntries([...VISTOS].slice(-300)))); } catch {}
+      render();
+      if (lista.some((p) => p.comprobante)) toast(`Si sigue sin atender, avisa otra vez en ${CALLAR_PAGADO_MIN} min`);
+      return;
+    }
+    if (!lista.length) return;
+    if (vista !== "pedidos") $('#views [data-view="pedidos"]').click();
+    S.vista = "por_confirmar"; render();
+    document.querySelector(`[data-id="${lista[0].id}"]`)?.scrollIntoView({ block: "center" });
+  });
+
+  function notificar(p, titulo = `Pedido nuevo #${p?.numero}`) {
     if (!p || !("Notification" in window) || Notification.permission !== "granted" || !document.hidden) return;
-    try { new Notification(`Pedido nuevo #${p.numero}`, { body: `${ORIGEN[p.origen]?.t || ""} · ${p.cliente || "Sin nombre"} · ${crc(p.total)}`, icon: "icon-192.png", tag: "pedido-" + p.id }); } catch {}
+    try { new Notification(titulo, { body: `${ORIGEN[p.origen]?.t || ""} · ${p.cliente || "Sin nombre"} · ${crc(p.total)}`, icon: "icon-192.png", tag: "pedido-" + p.id }); } catch {}
   }
 
   let tt;

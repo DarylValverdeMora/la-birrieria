@@ -416,6 +416,7 @@ p { margin: 0; }
 .field input[aria-invalid="true"] { border-color: var(--fuego); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fuego) 30%, transparent); }
 
 .pausa { background: var(--consome); color: var(--texto); border-radius: 12px; padding: 12px 14px; font-weight: 700; }
+.pausa a { color: inherit; text-underline-offset: 3px; }
 .var.off, .var:disabled { opacity: .5; cursor: not-allowed; text-decoration: line-through; }
 .var.off span { color: var(--suave); text-decoration: none; }
 .it.off .it-name, .it.off .it-price { opacity: .5; }

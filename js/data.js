@@ -26,6 +26,7 @@ window.LB = {
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=9.910777,-83.689678",
     // Punto exacto del local. Es también el punto de partida de "Cómo llegar" en el panel; si cambia, cambiar también mapsUrl.
     coords: { lat: 9.910777, lng: -83.689678 },
+    // Si cambia el horario, cambiarlo también en supabase/horario.sql: la base rechaza pedidos web fuera de estas horas.
     horario: { abre: 11, cierra: 23, texto: "Todos los días · 11:00 a.m. – 11:00 p.m." },
     expres: "El costo del servicio exprés se confirma por WhatsApp según tu zona.", // sin zonas ni tarifas fijas por ahora
     pagos: "Efectivo, SINPE Móvil y tarjeta",

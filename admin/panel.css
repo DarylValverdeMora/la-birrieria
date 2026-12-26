@@ -368,3 +368,24 @@ table.hist { width: 100%; border-collapse: collapse; min-width: 820px; }
   .t-qr svg { width: 30mm; height: 30mm; margin: 4px auto 2px; display: block; }
   body[data-papel="58"] .t-qr svg { width: 26mm; height: 26mm; }
 }
+
+/* ---------- Alerta: pedido web sin atender ---------- */
+.btn-sound.falta { background: var(--warn); color: var(--tinta); }
+.card.sin-atender { box-shadow: 0 0 0 4px var(--alerta); }
+.alerta {
+  position: fixed; z-index: 40; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+  padding: 14px max(16px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--alerta); color: #fff;
+}
+.alerta-txt { flex: 1 1 260px; min-width: 0; }
+.alerta strong { font: 400 1.35rem/1.2 var(--f-punch); letter-spacing: .02em; }
+.alerta ul { list-style: none; margin: 4px 0 0; padding: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.alerta p { margin-top: 4px; font-weight: 600; }
+.alerta-acc { display: flex; gap: 8px; flex: 0 1 auto; }
+.alerta .btn { min-height: 48px; background: transparent; color: #fff; border-color: #fff; }
+.alerta .btn-ver { background: #fff; color: var(--tinta); }
+.alerta :focus-visible { outline-color: #fff; }
+.con-alerta .app { padding-bottom: 190px; }
+.con-alerta .toast { bottom: calc(190px + env(safe-area-inset-bottom)); }
+@media (max-width: 900px) { .alerta-acc { flex: 1 1 100%; } .alerta-acc .btn { flex: 1; } }
+@media print { .alerta { display: none; } }
