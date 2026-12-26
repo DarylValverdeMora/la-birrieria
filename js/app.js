@@ -52,8 +52,8 @@
   const index = {};
   menu.forEach((c) => c.items.forEach((it) => (index[it.id] = it)));
   const AGOTADO = new Set();                       // ids del menú: item o item|variante
-  // "Con papas" usa el id que ya tenía el combo, para no perder su historial de pedidos.
-  const MISMO_ID = { "birriatacos-junior|Con papas": "birriatacos-junior" };
+  // Estas variantes usan el id que ya tenía el producto, para no perder su historial de pedidos.
+  const MISMO_ID = { "birriatacos-junior|Con papas": "birriatacos-junior", "tacos-pollo|4 ×": "tacos-pollo" };
   const mid = (id, v) => (v ? MISMO_ID[`${id}|${v}`] || `${id}|${v}` : id);
   let PAUSA = null;                                // mensaje si los pedidos web están pausados
 
