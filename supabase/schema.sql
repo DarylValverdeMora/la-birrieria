@@ -229,7 +229,6 @@ insert into public.menu (id, item_id, variante, categoria, nombre, precio, orden
   ('beast-burger', 'beast-burger', '', 'Sándwich y hamburguesas', 'Beast Burger', 5500, 280),
   ('crispy-burger', 'crispy-burger', '', 'Sándwich y hamburguesas', 'Crispy Burger', 5500, 290),
   ('torta-milanesa', 'torta-milanesa', '', 'Sándwich y hamburguesas', 'Torta Milanesa', 5500, 300),
-  ('cheese-steak', 'cheese-steak', '', 'Sándwich y hamburguesas', 'Cheese Steak Sandwich', 5500, 310),
   ('mini-burgers', 'mini-burgers', '', 'Sándwich y hamburguesas', '4 Mini Burgers', 5990, 320),
   ('orden-papas', 'orden-papas', '', 'Papas y nachos', 'Orden de papas', 2000, 330),
   ('birrialdosas', 'birrialdosas', '', 'Papas y nachos', 'Birrialdosas', 2900, 340),
