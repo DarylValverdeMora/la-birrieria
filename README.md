@@ -24,7 +24,7 @@ La página guarda cada pedido con `crear_pedido_web` (recalcula precios en el se
 
 ## Panel (/admin)
 - Cocina: tablero de pedidos en tiempo real, crear pedidos de comer aquí / para llevar, verificar comprobantes de SINPE (sección Comprobantes, con todos los de los últimos 90 días), cobrar.
-- Alerta: si un pedido web pasa 3 minutos sin atender, el panel muestra un aviso rojo y suena cada 10 segundos. El panel tiene que estar abierto y haber recibido al menos un toque desde que cargó.
+- Alerta: si un pedido web pasa 3 minutos sin atender, el panel muestra un aviso rojo y suena cada 10 segundos. El panel tiene que estar abierto y haber recibido al menos un toque desde que cargó. Mientras está a la vista, el panel evita que la pantalla se apague sola.
 - Administrador: además resumen del día, historial, pausar pedidos web y usuarios.
 - Cuentas con `edita_menu = true` (limboh): editor de precios y agotados. La página lee el menú desde Supabase; `js/data.js` queda como respaldo y para descripciones.
 - Usuarios: Edge Function `smooth-worker` en Supabase (código en `supabase/functions/usuarios`) (crear, cambiar rol o contraseña, quitar). Necesita `supabase/permisos-usuarios.sql`: sin ese permiso responde "Solo el administrador puede manejar usuarios" aunque la cuenta sea administradora.

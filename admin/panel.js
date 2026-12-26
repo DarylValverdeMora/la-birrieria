@@ -50,7 +50,7 @@
     $("#who").textContent = `${perfil.nombre || session.user.email} · ${perfil.rol === "admin" ? "Administrador" : "Cocina"}`;
     show("#app");
     iniciarVistas();
-    activarAudio(); pintarSonido();
+    activarAudio(); pintarSonido(); mantenerPantalla();
     cargarMenu();
     await cargar();
     escuchar();
@@ -440,6 +440,17 @@
     if (e.target.closest?.("#sound") || !S.sonido || suena()) return;
     activarAudio(); pedirAvisos();
   }, true));
+
+  /* Pantalla encendida mientras el panel esté a la vista: con el aparato bloqueado la alerta no suena.
+     El navegador la suelta al cambiar de app o con la batería baja; se vuelve a pedir al regresar o al tocar el panel. */
+  let pantalla = null, pidiendoPantalla = false;
+  async function mantenerPantalla() {
+    if (!("wakeLock" in navigator) || pidiendoPantalla || document.hidden || $("#app").hidden || (pantalla && !pantalla.released)) return;
+    pidiendoPantalla = true;
+    try { pantalla = await navigator.wakeLock.request("screen"); } catch {} finally { pidiendoPantalla = false; }
+  }
+  document.addEventListener("visibilitychange", mantenerPantalla);
+  document.addEventListener("click", mantenerPantalla);
 
   // notas: [[segundo, frecuencia], …]
   function tocar(notas, tipo, volumen, dura) {
