@@ -134,10 +134,10 @@
           });
           else { const r = byId[it.id]; if (r) { it.precio = r.precio; if (!r.disponible) AGOTADO.add(r.id); } }
         });
-        // El carrito guardado se pone al día: precios nuevos y fuera lo agotado.
+        // El carrito guardado se pone al día: precios nuevos y fuera lo agotado o lo que ya no está en el menú.
         Object.entries(cart).forEach(([k, l]) => {
           const r = byId[mid(l.id, l.variante)];
-          if (!r || !r.disponible) delete cart[k]; else l.precio = r.precio;
+          if (!r || !r.disponible || !index[l.id]) delete cart[k]; else l.precio = r.precio;
         });
         save(); pintarMenu(); render();
       }
