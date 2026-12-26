@@ -630,3 +630,22 @@ p { margin: 0; }
   .fav:not(:first-child) .fav-img { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
   .fav:not(:first-child) .fav-body { padding-top: 4px; grid-template-rows: auto 1fr auto; align-content: stretch; }
 }
+
+/* ---------- Cierre naranja con foto ----------
+   La foto se funde con el fuego: hacia arriba en celular, hacia el texto en pantallas anchas. */
+.final { display: flex; flex-direction: column-reverse; }
+.final-in { position: relative; padding-bottom: 8px; }
+.final .hero-cta { justify-content: center; }
+.final-foto { position: relative; margin: 0; height: clamp(300px, 84vw, 520px); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 46%); mask-image: linear-gradient(to bottom, transparent, #000 46%); }
+.final-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+/* Entibia el papel blanco donde se funde. */
+.final-foto::after { content: ""; position: absolute; inset: 0; mix-blend-mode: multiply; background: linear-gradient(to bottom, var(--fuego) 12%, #FFB48C 45%, #fff 72%); }
+@media (min-width: 768px) {
+  .final { display: grid; align-items: center; min-height: clamp(400px, 40vw, 520px); }
+  .final-in { justify-items: start; text-align: left; padding-block: 64px; }
+  .final-in > * { max-width: 46%; }
+  .final-in .hero-cta { max-width: 50%; justify-content: flex-start; }
+  .final-title { font-size: clamp(2.8rem, 6vw, 4.8rem); }
+  .final-foto { position: absolute; inset: 0 0 0 auto; width: 62%; height: auto; -webkit-mask-image: linear-gradient(to right, transparent, #000 48%); mask-image: linear-gradient(to right, transparent, #000 48%); }
+  .final-foto::after { background: linear-gradient(to right, var(--fuego) 14%, #FFB48C 46%, #fff 70%); }
+}
